@@ -316,6 +316,12 @@ const AUTH = (function () {
           <button class="btn btn-primary" style="margin-top:14px;width:100%;" onclick="AUTH.changePassword()">Đổi mật khẩu</button>
         </div>
 
+        <div class="profile-card">
+          <div class="profile-card-title">Bảo mật</div>
+          <div class="profile-info-note" style="margin-bottom:10px">Nếu nghi ngờ có người khác đang đăng nhập bằng tài khoản này (trên máy khác, hoặc token bị lộ), bấm nút dưới để đăng xuất tất cả các nơi khác — thiết bị này vẫn giữ nguyên đăng nhập.</div>
+          <button class="btn btn-outline" style="width:100%" onclick="AUTH.logoutAllOthers()">Đăng xuất khỏi mọi nơi khác</button>
+        </div>
+
         <button class="btn btn-outline profile-logout-btn" onclick="AUTH.confirmLogout()">Đăng xuất</button>
       </div>`;
     if (typeof STATS !== 'undefined') STATS.render();
@@ -373,6 +379,15 @@ const AUTH = (function () {
     } catch (e) {
       showToast('' + e.message);
     }
+  }
+
+  async function logoutAllOthers() {
+    if (!confirm('Đăng xuất khỏi mọi nơi khác đang đăng nhập bằng tài khoản này?')) return;
+    try {
+      const data = await apiFetch('/logout-all', { method: 'POST' });
+      setToken(data.token);
+      showToast('Đã đăng xuất tất cả các nơi khác. Thiết bị này vẫn đang đăng nhập.');
+    } catch (e) { showToast(e.message); }
   }
 
   async function changePassword() {
@@ -450,6 +465,7 @@ const AUTH = (function () {
         </div>
         <div class="admin-user-actions">
           <button class="icon-btn" onclick="AUTH.openUserModal(${u.id})" title="Sửa"></button>
+          <button class="icon-btn admin-kick-btn" onclick="AUTH.kickUser(${u.id})" title="Đăng xuất mọi phiên của tài khoản này"></button>
           <button class="icon-btn admin-del-btn" onclick="AUTH.deleteUser(${u.id})" title="Xoá"></button>
         </div>
       </div>`).join('');
@@ -536,6 +552,12 @@ const AUTH = (function () {
     }
     btn.disabled = false; btn.textContent = 'Lưu';
   }
+  async function kickUser(id) {
+    const u = adminUsersCache.find(x => x.id === id);
+    if (!confirm(`Đăng xuất "${u ? u.full_name : id}" khỏi mọi thiết bị/phiên đang đăng nhập?`)) return;
+    try { await apiFetch(`/admin/users/${id}/logout-all`, { method: 'POST' }); showToast('Đã đăng xuất mọi phiên của tài khoản này.'); }
+    catch (e) { showToast(e.message); }
+  }
   async function deleteUser(id) {
     const u = adminUsersCache.find(x => x.id === id);
     if (!confirm(`Xoá tài khoản "${u ? u.full_name : id}"? Toàn bộ điểm số của tài khoản này cũng sẽ bị xoá.`)) return;
@@ -552,7 +574,7 @@ const AUTH = (function () {
     boot, login, loginKeydown, logout, confirmLogout, gotoHome, setHomeTab,
     submitScore,
     openLeaderboard, switchLeaderboardTab,
-    openProfile, saveUsername, onAvatarSelected, changePassword,
+    openProfile, saveUsername, onAvatarSelected, changePassword, logoutAllOthers, kickUser,
     openAdmin, openUserModal, closeUserModal, submitUserForm, deleteUser,
     closeIslandModal,
     getCurrentUser: () => currentUser,
