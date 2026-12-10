@@ -928,6 +928,8 @@ body:has(#main-tabbar:not(.hidden)) .home-content { padding-bottom: 90px; }
 .admin-user-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .admin-user-actions .icon-btn { padding: 8px 10px; font-size: 16px; min-height: auto; }
 .admin-del-btn:hover { background: rgba(192,57,43,0.12); border-color: transparent; }
+.admin-kick-btn::before { content: '\21bb'; } /* ⇻ ký hiệu đăng xuất/đá phiên, phân biệt với nút Sửa/Xoá */
+.admin-kick-btn:hover { background: rgba(230,160,20,0.15); border-color: transparent; }
 
 .admin-form-box { max-height: 85vh; overflow-y: auto; }
 .admin-form { text-align: left; }
