@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Olym63 · AI Command Center</title>
+<meta name="claude:search" content="Bảng điều khiển quản trị cho tổ chức AI của Olym63: giao nhiệm vụ cho CEO Agent, xem các phòng ban và Agent làm việc, nhật ký trao đổi, kiểm duyệt và phê duyệt báo cáo. Có chế độ demo mô phỏng. Giống một trung tâm điều hành multi-agent.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#efe4cc;--card:rgba(255,249,234,.82);--text:#2a2013;--mut:#6b5c42;--line:rgba(110,76,15,.18);--em:#7d1d2e;--b1:#c0902f;--b2:#8b5e12;--ok:#2e7d4f;--bad:#b3261e;--run:#c0902f;--sh:0 1px 2px rgba(70,45,5,.08),0 10px 30px rgba(70,45,5,.1);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15100a;--card:rgba(34,26,14,.8);--text:#f4e9d0;--mut:#b7a98a;--line:rgba(220,178,90,.2);--em:#e8c06a;--b1:#e5bd62;--b2:#b8862b;--ok:#6cc58d;--bad:#ff8a80;--run:#e5bd62;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15100a;--card:rgba(34,26,14,.8);--text:#f4e9d0;--mut:#b7a98a;--line:rgba(220,178,90,.2);--em:#e8c06a;--b1:#e5bd62;--b2:#b8862b;--ok:#6cc58d;--bad:#ff8a80;--run:#e5bd62;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.pill{padding:2px 10px;border-radius:99px;font-size:12px;border:1px solid var(--line);color:var(--mut)}.pill.demo{background:var(--b1);color:#1a1405;border-color:transparent;font-weight:600}
+main{display:grid;grid-template-columns:260px minmax(0,1fr) 340px;gap:14px;padding:14px 20px}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh)}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:10px;padding:6px 12px}
+button.pri{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;border-color:transparent;font-weight:600}
+button.ok{background:var(--ok);color:#fff;border-color:transparent}button.no{color:var(--bad);border-color:var(--bad)}button:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;background:transparent;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);cursor:pointer;user-select:none}.chip.on{background:var(--b1);color:#1a1405;border-color:transparent}
+.dept{margin-bottom:10px}.dept b{font-size:13px}.ag{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);padding:1px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}.dot.running{background:var(--run);animation:p 1s infinite}.dot.done{background:var(--ok)}.dot.failed{background:var(--bad)}
+@keyframes p{50%{opacity:.3}}
+.task{padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;cursor:pointer}.task.sel{border-color:var(--b1);box-shadow:0 0 0 2px color-mix(in srgb,var(--b1) 35%,transparent)}
+.st{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}.st.running{color:var(--run);border-color:var(--run)}.st.awaiting_approval{color:var(--em);border-color:var(--em)}.st.done{color:var(--ok);border-color:var(--ok)}.st.failed,.st.rejected{color:var(--bad);border-color:var(--bad)}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b1),var(--b2))}
+.lanes{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}.lane{display:flex;flex-direction:column;gap:8px;min-width:150px}
+.step{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;background:var(--card)}
+.step.running{border-color:var(--run);box-shadow:0 0 0 2px color-mix(in srgb,var(--run) 30%,transparent)}.step.done{border-left:4px solid var(--ok)}.step.failed{border-left:4px solid var(--bad)}.step.skipped,.step.pending{opacity:.65}
+.step.qa{border-style:dashed;border-color:var(--em)}.step b{display:block;font-size:12px}.step small{color:var(--mut)}
+.log{max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:6px}.msg{font-size:12px;border-left:3px solid var(--line);padding:2px 8px}
+.msg.critique,.msg.revise{border-color:var(--bad)}.msg.result,.msg.approve{border-color:var(--ok)}.msg.assign{border-color:var(--b1)}.msg.handoff{border-color:var(--mut)}.msg em{font-style:normal;color:var(--mut)}
+.claim{font-size:13px;margin:4px 0;padding:6px 8px;border-radius:10px;background:color-mix(in srgb,var(--ok) 10%,transparent)}.claim.bad{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.warn{padding:8px 10px;border-radius:10px;border:1px solid var(--b1);font-size:12px;margin:8px 0}.err{color:var(--bad);font-size:12px;margin-top:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏛️ Olym63 · AI Command Center</h1><span class="pill">Giai đoạn 1</span><span id="mode" class="pill"></span>
+  <span class="grow"></span><span id="who" class="pill"></span><button id="theme" title="Đổi sáng/tối">🌓</button>
+</header>
+<main>
+  <div class="stack"><div class="card"><h2>Sơ đồ tổ chức</h2><div id="org"></div></div></div>
+  <div class="stack">
+    <div class="card"><h2>Giao nhiệm vụ cho CEO</h2>
+      <div class="row"><div class="grow"><label>Tiêu đề</label><input id="f-title" value="Báo cáo học tập tháng 12"></div>
+      <div><label>Loại</label><select id="f-type"><option value="class_review">Báo cáo toàn bộ học sinh</option><option value="student_report">Báo cáo một học sinh</option></select></div>
+      <div style="width:90px"><label>Ngân sách AI</label><input id="f-budget" type="number" min="1" max="100" value="30"></div>
+      <div id="f-lid-w" style="width:110px;display:none"><label>ID học sinh</label><input id="f-lid" type="number"></div></div>
+      <label>Mục tiêu</label><textarea id="f-goal" rows="2">Phân tích tình hình học tập của học sinh trong tháng này và đề xuất phương án cải thiện.</textarea>
+      <label>Môn cần phân tích riêng (tùy chọn — CEO sẽ giao cho Agent từng môn)</label><div class="chips" id="f-subj"></div>
+      <div class="row" style="margin-top:10px"><button class="pri" id="create">Giao việc</button><span class="err" id="f-err"></span></div>
+    </div>
+    <div class="card"><div class="row"><h2 class="grow" id="t-title">Nhiệm vụ</h2><span id="t-st"></span></div><div id="t-body"><p style="color:var(--mut)">Chưa chọn nhiệm vụ. Hãy giao một nhiệm vụ mới hoặc chọn từ danh sách bên phải.</p></div></div>
+    <div class="card" id="report" hidden></div>
+  </div>
+  <div class="stack">
+    <div class="card"><h2>Nhiệm vụ</h2><div id="tasks"></div></div>
+    <div class="card"><h2>Trao đổi giữa các Agent</h2><div class="log" id="log"><span style="color:var(--mut)">Chưa có.</span></div></div>
+  </div>
+</main>
+<script>
+// ===== Cấu hình: điền địa chỉ Worker olym63-agents để chạy thật. Để trống (hoặc ?demo=1) = chế độ DEMO mô phỏng.
+const AGENTS_API_URL = 'vianhthuongemnenanhmoihayghen27120706341827011311';
+const SUBJECTS = ['Art/Sports','Biology','Chemistry','English','General/Social','Geography','History','Literature','Logic/IQ','Math','Physics'];
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const DEPTS = {executive:'Ban giám đốc',data:'Phòng dữ liệu',academic:'Phòng học thuật',assessment:'Phòng đánh giá năng lực',strategy:'Phòng chiến lược học tập',content:'Phòng học liệu',qa:'Phòng kiểm duyệt'};
+const AG = {ceo:['executive','CEO Agent'],data_collector:['data','Thu thập dữ liệu'],data_quality:['data','Chất lượng dữ liệu'],academic_lead:['academic','Trưởng phòng học thuật'],
+  ...Object.fromEntries(SUBJECTS.map(s=>['academic_'+slug(s),['academic','Agent '+s]])),
+  assessment_lead:['assessment','Trưởng phòng đánh giá'],strategy_lead:['strategy','Trưởng phòng chiến lược'],content_lead:['content','Trưởng phòng học liệu'],qa_auditor:['qa','Kiểm toán viên']};
+const KIND = {assign:'Giao việc',handoff:'Bàn giao',result:'Kết quả',critique:'Phản biện',revise:'Làm lại',retry:'Thử lại',approve:'Phê duyệt',system:'Hệ thống'};
+const STV = {pending:'Chờ',running:'Đang làm',done:'Xong',failed:'Lỗi',skipped:'Bỏ qua'};
+const TST = {planning:'Đang lập kế hoạch',running:'Đang chạy',awaiting_approval:'Chờ phê duyệt',done:'Hoàn tất',failed:'Thất bại',cancelled:'Đã hủy',rejected:'Bị từ chối'};
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids){const e=document.createElement(tag);for(const k in attrs||{}){if(k==='class')e.className=attrs[k];else if(k.startsWith('on'))e[k]=attrs[k];else e.setAttribute(k,attrs[k]);}
+  for(const c of kids.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e;}
+
+// ===== Chế độ DEMO: giả lập máy chủ (cùng định dạng dữ liệu với API thật) =====
+const Demo = (()=>{
+  const T={},M={};let mid=0;const now=()=>Date.now();
+  const say=(t,from,to,kind,c)=>M[t.id].push({id:++mid,from_agent:from,to_agent:to,kind,content:c,ts:now()});
+  function plan(subs){
+    const s=[['data_collect','data_collector','Thu thập dữ liệu luyện tập',[],1],['data_quality','data_quality','Kiểm tra chất lượng dữ liệu',['data_collect'],1]];
+    subs.forEach(x=>s.push(['academic_'+slug(x),'academic_'+slug(x),'Phân tích môn '+x,['data_quality'],0]));
+    s.push(['academic_lead','academic_lead','Tổng hợp học thuật',subs.length?subs.map(x=>'academic_'+slug(x)):['data_quality'],1],
+      ['assessment','assessment_lead','Đánh giá năng lực',['data_quality','academic_lead'],1],['strategy','strategy_lead','Đề xuất lộ trình cải thiện',['assessment'],1],
+      ['content','content_lead','Tạo học liệu theo điểm yếu',['strategy'],0],['qa','qa_auditor','Kiểm duyệt độc lập',['academic_lead','assessment','strategy','content'],1,'qa'],
+      ['synthesis','ceo','CEO tổng hợp báo cáo',['qa'],1,'synthesis']);
+    return s.map(([key,agent,title,deps,req,kind])=>({key,agent,dept:AG[agent][0],title,kind:kind||'work',required:!!req,deps,status:'pending',attempts:0,revision:0,llm_calls:0,error:null}));
+  }
+  const view=t=>({...t,steps:t.steps.map(s=>({...s})),progress:{done:t.steps.filter(s=>['done','skipped'].includes(s.status)).length,total:t.steps.length},budget:{used:0,max:t.budget.max}});
+  return {
+    async create(b){const t={id:'demo-'+Math.random().toString(36).slice(2,8),title:b.title,goal:b.goal,type:b.type,status:'running',qa_status:null,requires_approval:true,created:now(),budget:{used:0,max:b.budget||30},
+      steps:plan(b.params&&b.params.subjects||[]),plan_source:'template',result:null};T[t.id]=t;M[t.id]=[];
+      say(t,'admin','ceo','assign','Giao nhiệm vụ: '+t.title);t.steps.forEach(s=>say(t,'ceo',s.agent,'assign','Giao việc: '+s.title+(s.deps.length?' (chờ: '+s.deps.join(', ')+')':'')));return view(t);},
+    async list(){return Object.values(T).sort((a,b)=>b.created-a.created).map(t=>({id:t.id,title:t.title,status:t.status}));},
+    async task(id){return view(T[id]);},
+    async messages(id,after){return M[id].filter(m=>m.id>after);},
+    async tick(id){const t=T[id];if(t.status!=='running')return view(t);const by=k=>t.steps.find(s=>s.key===k);
+      for(const s of t.steps.filter(x=>x.status==='running')){s.status='done';
+        if(s.kind==='qa'){const L=by('academic_lead');
+          if(L.revision===0){say(t,s.agent,'academic_lead','critique','Số 90% trong nhận định không khớp bằng chứng (50.0%).');say(t,'ceo',null,'revise','Yêu cầu làm lại: academic_lead');
+            L.revision=1;for(const k of ['academic_lead','assessment','strategy','content','qa'])Object.assign(by(k),{status:'pending'});continue;}
+          t.qa_status='passed';}
+        say(t,s.agent,'ceo','result',s.kind==='qa'?'Kiểm duyệt đạt: mọi nhận định có bằng chứng khớp số liệu.':'[mô phỏng] Hoàn thành: '+s.title);
+        if(s.kind==='synthesis'){t.status='awaiting_approval';t.result={budget:{used:0,max:t.budget.max},report:{synthetic_data:true,qa_verdict:'pass',unresolved:[],recommendations_applied:false,
+          sections:t.steps.filter(x=>x.kind==='work').map(x=>({step_key:x.key,agent:x.agent,title:x.title,summary:'[mô phỏng] '+AG[x.agent][1]+' đã hoàn thành.',claims_accepted:[{text:'Tỉ lệ đúng mô phỏng đạt 70% (n=20).',confidence:'medium'}],claims_excluded:0}))}};
+          say(t,'ceo','admin','result','Báo cáo đã kiểm duyệt, chờ phê duyệt.');}}
+      const ok=d=>['done','skipped'].includes(by(d).status)||(by(d).status==='failed'&&!by(d).required);
+      if(t.status==='running')for(const s of t.steps.filter(x=>x.status==='pending'&&x.deps.every(ok)).slice(0,3)){s.status='running';s.attempts++;
+        s.deps.forEach(d=>say(t,by(d).agent,s.agent,'handoff','Bàn giao kết quả "'+by(d).title+'"'));}
+      return {task:view(t)};},
+    async approve(id,d,note){const t=T[id];t.status=d==='approved'?'done':'rejected';say(t,'giáo viên','ceo','approve',d==='approved'?'Đã phê duyệt báo cáo.':'Từ chối: '+(note||''));return view(t);},
+    async cancel(id){T[id].status='cancelled';return view(T[id]);},
+    async registry(){return null;}
+  };
+})();
+
+// ===== Chế độ THẬT: gọi Worker olym63-agents =====
+const demoMode = !AGENTS_API_URL || /[?&]demo=1/.test(location.search);
+const tok = () => { try { return localStorage.getItem('olympia_token'); } catch(e) { return null; } };
+async function call(method, path, body){
+  const r = await fetch(AGENTS_API_URL.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok()},body:body?JSON.stringify(body):undefined});
+  const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||('Lỗi '+r.status)); return d;
+}
+const API = demoMode ? Demo : {
+  create:b=>call('POST','/agents/tasks',b), list:async()=>(await call('GET','/agents/tasks')).tasks, task:id=>call('GET','/agents/tasks/'+id),
+  messages:async(id,a)=>(await call('GET','/agents/tasks/'+id+'/messages?after='+a)).messages, tick:id=>call('POST','/agents/tasks/'+id+'/tick'),
+  approve:(id,decision,note)=>call('POST','/agents/tasks/'+id+'/approval',{decision,note}), cancel:id=>call('POST','/agents/tasks/'+id+'/cancel')
+};
+
+// ===== Giao diện =====
+const S={cur:null,msgs:[],last:0,timer:null,subs:new Set()};
+const errBox=m=>{$('f-err').textContent=m||'';};
+function renderOrg(){
+  const working=new Set((S.cur?S.cur.steps:[]).filter(s=>s.status==='running').map(s=>s.agent)),done=new Set((S.cur?S.cur.steps:[]).filter(s=>s.status==='done').map(s=>s.agent)),fail=new Set((S.cur?S.cur.steps:[]).filter(s=>s.status==='failed').map(s=>s.agent));
+  const org=$('org');org.replaceChildren(...Object.entries(DEPTS).map(([d,name])=>h('div',{class:'dept'},h('b',{},name),
+    ...Object.entries(AG).filter(([,v])=>v[0]===d&&(d!=='academic'||!S.cur||true)).filter(([id])=>d!=='academic'||id==='academic_lead'||(S.cur&&S.cur.steps.some(s=>s.agent===id))||!S.cur&&false).map(([id,v])=>
+      h('div',{class:'ag'},h('span',{class:'dot '+(working.has(id)?'running':fail.has(id)?'failed':done.has(id)?'done':'')}),v[1])))));
+  org.append(h('div',{class:'ag'},'+ Agent từng môn xuất hiện khi CEO giao việc'));
+}
+function renderTasks(list){const el=$('tasks');el.replaceChildren(...(list.length?list:[null]).map(t=>t?h('div',{class:'task'+(S.cur&&S.cur.id===t.id?' sel':''),onclick:()=>select(t.id)},h('div',{},t.title),h('span',{class:'st '+t.status},TST[t.status]||t.status)):h('span',{style:'color:var(--mut)'},'Chưa có nhiệm vụ.')));}
+function renderTask(){
+  const t=S.cur;if(!t)return;$('t-title').textContent=t.title;$('t-st').replaceChildren(h('span',{class:'st '+t.status},TST[t.status]||t.status));
+  const level={};const lv=s=>level[s.key]??(level[s.key]=s.deps.length?1+Math.max(...s.deps.map(d=>lv(t.steps.find(x=>x.key===d)))):0);t.steps.forEach(lv);
+  const cols=[];t.steps.forEach(s=>(cols[level[s.key]]=cols[level[s.key]]||[]).push(s));
+  const pct=Math.round(100*t.progress.done/t.progress.total),bp=Math.round(100*t.budget.used/t.budget.max);
+  $('t-body').replaceChildren(h('div',{class:'row'},h('span',{class:'grow'},t.goal),h('span',{class:'pill'},'Kế hoạch: '+(t.plan_source==='llm'?'CEO (LLM)':'mẫu'))),
+    h('div',{class:'bar'},h('i',{style:'width:'+pct+'%'})),h('small',{style:'color:var(--mut)'},`Tiến độ ${t.progress.done}/${t.progress.total} bước · Lượt AI ${t.budget.used}/${t.budget.max}`),
+    t.error?h('div',{class:'err'},t.error):null,
+    h('div',{class:'lanes',style:'margin-top:10px'},...cols.map(c=>h('div',{class:'lane'},...c.map(s=>h('div',{class:'step '+s.status+(s.kind==='qa'?' qa':'')},h('b',{},s.title),h('small',{},(AG[s.agent]||['',s.agent])[1]+' · '+STV[s.status]+(s.revision?' · ↻'+s.revision:'')+(s.llm_calls?' · AI×'+s.llm_calls:'')),s.error?h('div',{class:'err'},s.error):null))))),
+    ['running','planning'].includes(t.status)?h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'no',onclick:async()=>{await API.cancel(t.id);refresh();}},'Hủy nhiệm vụ')):null);
+}
+function renderReport(){
+  const t=S.cur,el=$('report');if(!t||!t.result){el.hidden=true;return;}el.hidden=false;const r=t.result.report;
+  el.replaceChildren(h('h2',{},'Báo cáo của CEO'),
+    r.synthetic_data?h('div',{class:'warn'},'⚠️ Dữ liệu MÔ PHỎNG (Giai đoạn 1). Chưa phải phân tích học sinh thật.'):null,
+    h('div',{class:'row'},h('span',{class:'st '+(r.qa_verdict==='pass'?'done':'failed')},'Kiểm duyệt: '+(r.qa_verdict==='pass'?'đạt':'có nhận định bị đánh dấu')),h('span',{class:'pill'},'Đề xuất chưa được áp dụng cho đến khi có người duyệt')),
+    ...r.sections.map(s=>h('div',{style:'margin-top:10px'},h('b',{},s.title),h('div',{style:'color:var(--mut);font-size:12px'},s.summary||''),...s.claims_accepted.map(c=>h('div',{class:'claim'},c.text,' ',h('small',{},'['+c.confidence+']'))),s.claims_excluded?h('div',{class:'claim bad'},s.claims_excluded+' nhận định bị loại vì thiếu bằng chứng'):null)),
+    ...(r.unresolved||[]).map(u=>h('div',{class:'claim bad'},u.step_key+': '+u.msg)),
+    (r.students&&r.students.length)?h('div',{style:'margin-top:12px'},h('b',{},'Học sinh cần hỗ trợ ('+r.students.length+')'),...r.students.map(st=>{const pl=(r.plans||[]).find(x=>x.ref===st.ref);
+      return h('div',{class:'claim'+(st.risk==='high'?' bad':'')},h('b',{},st.name+(st.klass?' · '+st.klass:'')),' — '+(st.risk==='high'?'nguy cơ cao':'cần theo dõi')+', đúng '+st.overall_pct+'% ('+st.n+' lượt). '+(st.reasons||[]).join('; ')+'.',
+        pl?h('div',{style:'font-size:12px;margin-top:4px'},h('div',{},'🎯 '+pl.goal),...(pl.daily||[]).map(x=>h('div',{},'• Hằng ngày: '+x)),...(pl.weekly||[]).map(x=>h('div',{},'• '+x)),pl.check?h('div',{},'✔ '+pl.check):null):null);}),
+      r.plans_by_ai?h('small',{style:'color:var(--mut)'},'Lộ trình do AI soạn từ số liệu đã ẩn danh; chờ giáo viên duyệt.'):null):null,
+    (r.review_sets&&r.review_sets.length)?h('div',{class:'warn'},'Đã gom bộ câu sai để ôn: '+r.review_sets.map(x=>x.subject+' ('+x.qids.length+' câu)').join(', ')):null,
+    t.status==='awaiting_approval'?h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'ok',onclick:()=>decide('approved')},'✓ Phê duyệt'),h('button',{class:'no',onclick:()=>{const n=prompt('Lý do từ chối?')||'';decide('rejected',n);}},'✗ Từ chối')):h('span',{class:'st '+t.status},TST[t.status]));
+}
+function renderLog(){const el=$('log');el.replaceChildren(...S.msgs.map(m=>h('div',{class:'msg '+m.kind},h('b',{},KIND[m.kind]||m.kind),' ',h('em',{},(m.from_agent||'')+(m.to_agent?' → '+m.to_agent:'')),h('div',{},m.content||''))));el.scrollTop=el.scrollHeight;}
+async function decide(d,n){try{S.cur=await API.approve(S.cur.id,d,n);refresh();}catch(e){alert(e.message);}}
+async function select(id){S.cur=await API.task(id);S.msgs=[];S.last=0;await pull();renderAll();loop();}
+async function pull(){const m=await API.messages(S.cur.id,S.last);if(m.length){S.msgs.push(...m);S.last=m[m.length-1].id;}}
+function renderAll(){renderOrg();renderTask();renderReport();renderLog();}
+async function refresh(){if(S.cur){S.cur=await API.task(S.cur.id);await pull();}renderTasks(await API.list());renderAll();}
+function loop(){clearInterval(S.timer);S.timer=setInterval(async()=>{if(!S.cur||S.cur.status!=='running'){clearInterval(S.timer);return;}
+  try{const r=await API.tick(S.cur.id);S.cur=r.task||r;await pull();renderTasks(await API.list());renderAll();}catch(e){errBox(e.message);clearInterval(S.timer);}},demoMode?1100:2500);}
+$('create').onclick=async()=>{errBox('');const type=$('f-type').value;const params={subjects:[...S.subs]};if(type==='student_report')params.learner_id=parseInt($('f-lid').value,10);
+  try{const t=await API.create({title:$('f-title').value,goal:$('f-goal').value,type,budget:parseInt($('f-budget').value,10),params});S.cur=t;S.msgs=[];S.last=0;await pull();renderTasks(await API.list());renderAll();loop();}catch(e){errBox(e.message);}};
+$('f-type').onchange=()=>{$('f-lid-w').style.display=$('f-type').value==='student_report'?'':'none';};
+$('f-subj').append(...SUBJECTS.map(s=>h('span',{class:'chip',onclick:e=>{S.subs.has(s)?S.subs.delete(s):S.subs.add(s);e.target.classList.toggle('on');}},s)));
+$('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark';};
+$('mode').textContent=demoMode?'CHẾ ĐỘ DEMO · dữ liệu mô phỏng':'Kết nối Worker thật';if(demoMode)$('mode').classList.add('demo');
+$('who').textContent=demoMode?'Quản trị viên (demo)':(tok()?'Đã đăng nhập Olym63':'Chưa đăng nhập — mở trang chủ Olym63 để đăng nhập');
+renderOrg();API.list().then(renderTasks).catch(e=>errBox(e.message));
+</script>
+</body>
+</html>
