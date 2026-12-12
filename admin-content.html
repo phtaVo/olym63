@@ -32,6 +32,7 @@ iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000;
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}@media (max-width:820px){.two{grid-template-columns:1fr}}
 #msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#202124;color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}#msg.on{opacity:1}
 </style>
+<link rel="stylesheet" href="css/minimal.css?v=1">
 </head>
 <body>
 <header><img src="assets/logo.png?v=2" alt="" onerror="this.style.display='none'"><b>Olym63 · Quản trị nội dung</b><a class="btn" href="./">Về trang chính</a></header>
@@ -96,5 +97,6 @@ async function addNews() { const u = $('nu').value.trim(); if (!ytId(u)) return 
 async function delNews(id) { if (!confirm('Xóa video này khỏi trang chủ?')) return; try { await api('/admin/news/' + id, { method: 'DELETE' }); toast('Đã xóa.'); news(); } catch (e) { toast(e.message); } }
 init();
 </script>
+<script src="js/minimal-ui.js?v=1" defer></script>
 </body>
 </html>
