@@ -1,40 +1,51 @@
 /* ====================================================================
-   OLYM63 · GIAO DIỆN TỐI GIẢN (minimal mode) — bản thiết kế lại
-   Chỉ áp dụng khi <body data-ui="minimal">. Không bật thì trang vẫn
-   y nguyên giao diện gốc. Hướng thiết kế mới: phẳng - hiện đại - nhiều
-   khoảng trắng, 1 màu nhấn duy nhất, chữ to rõ, bỏ hẳn hiệu ứng nặng.
+   OLYM63 · GIAO DIỆN TỐI GIẢN (minimal mode) — bản kính mờ (glass)
+   Chỉ áp dụng khi <body data-ui="minimal">. Không bật thì trang vẫn y
+   nguyên giao diện gốc. Hướng thiết kế: bỏ hero/ảnh/icon minh họa,
+   chỉ còn chữ + màu chủ đề, nhưng vẫn kính - mềm mại - bo tròn - có
+   hiệu ứng mượt khi tương tác (không quá vuông góc, không trần trụi).
    ==================================================================== */
 
 body[data-ui="minimal"] {
-  --bg: #fafafa;
+  --bg: #f0f2f7;
   --bg2: #ffffff;
-  --bg3: #f1f2f4;
-  --border: #e3e5ea;
-  --text: #16181d;
-  --text-muted: #6b7080;
-  --shadow: none;
-  --shadow-lg: none;
-  --radius: 8px;
-  font-size: 18px;
-  line-height: 1.55;
+  --bg3: #e9ecf3;
+  --border: rgba(16,24,43,0.08);
+  --text: #171a22;
+  --text-muted: #666c7d;
+  --shadow: 0 10px 30px -12px rgba(20,30,60,0.18);
+  --shadow-lg: 0 18px 46px -16px rgba(20,30,60,0.22);
+  --radius: 20px;
+  font-size: 17.5px;
+  line-height: 1.6;
   letter-spacing: 0;
 }
 
-/* Tắt mọi hiệu ứng chuyển động/đổ bóng/mờ nặng -> nhẹ máy hơn hẳn */
+/* Vẫn nhẹ máy: bỏ animation nặng, nhưng GIỮ transition mượt cho mọi
+   tương tác (hover/focus) — khác bản trước là tắt sạch hiệu ứng */
 body[data-ui="minimal"] *,
 body[data-ui="minimal"] *::before,
 body[data-ui="minimal"] *::after {
   animation: none !important;
-  transition: background-color .12s linear, border-color .12s linear, color .12s linear, opacity .12s linear !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-  background-image: none !important;
+  transition: background-color .22s ease, border-color .22s ease, color .22s ease,
+              opacity .22s ease, transform .22s cubic-bezier(.22,1,.36,1),
+              box-shadow .22s ease, backdrop-filter .22s ease !important;
 }
 
-/* Bỏ toàn bộ chi tiết thuần trang trí (không đụng bố cục/logic) */
-body[data-ui="minimal"]::before,
+/* Nền trang: thêm 1 lớp gradient dịu + mờ nhẹ phía sau cho cảm giác "kính",
+   thay cho lớp phủ nặng của giao diện gốc */
+body[data-ui="minimal"] { background: var(--bg); }
+body[data-ui="minimal"]::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 15% -5%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(50% 35% at 100% 10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
+  opacity: 1 !important;
+}
+
+/* Bỏ toàn bộ chi tiết thuần trang trí/minh họa (hero, ảnh, icon...) —
+   không đụng bố cục/logic, chỉ ẩn phần hình ảnh */
 body[data-ui="minimal"] .dec-layer,
 body[data-ui="minimal"] .dc,
 body[data-ui="minimal"] .orn,
@@ -47,7 +58,6 @@ body[data-ui="minimal"] .login-logo,
 body[data-ui="minimal"] .intro-wreaths,
 body[data-ui="minimal"] .pc .corner,
 body[data-ui="minimal"] .fact,
-/* Bỏ hẳn khối hero (ảnh + tranh minh họa Văn Miếu) và các khối minh họa khác */
 body[data-ui="minimal"] .hero,
 body[data-ui="minimal"] .hero-wrap,
 body[data-ui="minimal"] .hs,
@@ -55,34 +65,46 @@ body[data-ui="minimal"] .hs-info,
 body[data-ui="minimal"] .booksec,
 body[data-ui="minimal"] .blob,
 body[data-ui="minimal"] .mock,
-/* Bỏ icon minh họa trong các thẻ — chỉ còn phân biệt bằng màu chủ đề */
 body[data-ui="minimal"] .ico {
   display: none !important;
 }
 
-/* Card/khối nội dung: phẳng, viền mảnh, nhiều khoảng trắng hơn bản gốc.
-   Phân biệt / nhấn mạnh chỉ bằng 1 vệt màu chủ đề bên trái — không icon, không ảnh. */
+/* Card/khối nội dung: hiệu ứng KÍNH MỜ thật (glassmorphism) — nền bán
+   trong suốt + backdrop-blur, bo tròn lớn, viền sáng mảnh, đổ bóng dịu.
+   Phân biệt mục chỉ bằng 1 chấm/vệt màu chủ đề, không icon, không ảnh. */
 body[data-ui="minimal"] .card,
 body[data-ui="minimal"] .pc,
 body[data-ui="minimal"] .login-card,
 body[data-ui="minimal"] .glass {
-  background: var(--bg2) !important;
-  border: 1px solid var(--border) !important;
-  border-left: 4px solid var(--accent) !important;
+  background: rgba(255,255,255,0.62) !important;
+  backdrop-filter: blur(18px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.4) !important;
+  border: 1px solid rgba(255,255,255,0.5) !important;
   border-radius: var(--radius) !important;
-  padding: 1.15em !important;
+  box-shadow: var(--shadow) !important;
+  padding: 1.3em !important;
+  position: relative;
+}
+body[data-ui="minimal"] .card::before,
+body[data-ui="minimal"] .pc::before {
+  content: '';
+  position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px;
+  border-radius: 99px;
+  background: var(--accent);
+  opacity: .85;
+}
+body[data-ui="minimal"] .card,
+body[data-ui="minimal"] .pc { padding-left: 1.6em !important; }
+
+/* Hover mượt, nhẹ nhàng (không giật, không quá "nặng tay") */
+body[data-ui="minimal"] .pc:hover,
+body[data-ui="minimal"] .card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: var(--shadow-lg) !important;
+  background: rgba(255,255,255,0.78) !important;
 }
 
-/* Hero đã bị gỡ bỏ toàn bộ: tiêu đề từng mục chỉ còn phân biệt bằng màu chủ đề */
-body[data-ui="minimal"] .sec-head h2 {
-  color: var(--accent) !important;
-}
-body[data-ui="minimal"] .chip {
-  background: color-mix(in srgb, var(--accent) 14%, white) !important;
-  color: var(--accent) !important;
-}
-
-/* Tiêu đề: đậm, rõ, bỏ gạch chân trang trí */
+/* Tiêu đề: đậm, rõ, màu chủ đề thay cho gạch chân trang trí */
 body[data-ui="minimal"] h1,
 body[data-ui="minimal"] h2,
 body[data-ui="minimal"] h3 {
@@ -90,69 +112,84 @@ body[data-ui="minimal"] h3 {
   letter-spacing: 0 !important;
   color: var(--text) !important;
 }
+body[data-ui="minimal"] .sec-head h2 { color: var(--accent) !important; }
 body[data-ui="minimal"] .sec-head h2::after { display: none !important; }
 
-/* Nút bấm trong trang: phẳng, to, 1 màu nhấn duy nhất */
+body[data-ui="minimal"] .chip {
+  background: color-mix(in srgb, var(--accent) 16%, white) !important;
+  color: var(--accent) !important;
+  border-radius: 99px !important;
+}
+
+/* Nút bấm: bo tròn mềm (pill), kính nhẹ, hiệu ứng nhấn mượt */
 body[data-ui="minimal"] .btn,
 body[data-ui="minimal"] button {
-  border-radius: 8px !important;
+  border-radius: 999px !important;
 }
 body[data-ui="minimal"] .btn:hover,
 body[data-ui="minimal"] button:hover {
-  transform: none !important;
-  opacity: .88;
+  transform: translateY(-1px) !important;
+  filter: brightness(1.04);
+}
+body[data-ui="minimal"] .btn:active,
+body[data-ui="minimal"] button:active {
+  transform: translateY(0) scale(.98) !important;
 }
 
 /* ====================================================================
-   NÚT GẠT (switch) chuyển "Giao diện đầy đủ" / "Giao diện tối giản"
-   Luôn hiển thị ở mọi trang (mặc định ở trạng thái TẮT = giữ giao diện
-   gốc). Thiết kế dạng công tắc gạt thật, có nhãn 2 bên, không che nội
-   dung trang vì đặt cố định ở góc, bo tròn viên thuốc.
+   NÚT GẠT (switch) — cũng mang phong cách kính mờ, bo tròn mềm
    ==================================================================== */
 #ui-mode-switch {
   position: fixed;
-  right: 14px;
-  bottom: 14px;
+  right: 16px;
+  bottom: 16px;
   z-index: 9999;
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #ffffff;
-  border: 1px solid #e3e5ea;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,0.55);
   border-radius: 999px;
-  padding: 7px 14px 7px 7px;
-  box-shadow: 0 8px 22px rgba(15,18,25,0.14);
+  padding: 8px 16px 8px 8px;
+  box-shadow: 0 12px 30px -10px rgba(15,18,25,0.3);
   font: 600 13.5px/1 'Barlow', system-ui, sans-serif;
-  color: #16181d;
+  color: #171a22;
   cursor: pointer;
   user-select: none;
+  transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, background-color .22s ease;
+}
+#ui-mode-switch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px -10px rgba(15,18,25,0.38);
+  background: rgba(255,255,255,0.78);
 }
 #ui-mode-switch .uims-track {
   position: relative;
   width: 42px;
-  height: 24px;
+  height: 25px;
   border-radius: 999px;
-  background: #d7dae2;
+  background: rgba(16,24,43,0.18);
   flex: none;
-  transition: background-color .18s ease;
+  transition: background-color .22s ease;
 }
 #ui-mode-switch .uims-knob {
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 2.5px;
+  left: 2.5px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-  transition: transform .18s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  transition: transform .26s cubic-bezier(.34,1.56,.64,1);
 }
-#ui-mode-switch[aria-checked="true"] .uims-track { background: #16181d; }
-#ui-mode-switch[aria-checked="true"] .uims-knob { transform: translateX(18px); }
+#ui-mode-switch[aria-checked="true"] .uims-track { background: var(--accent, #0A2E6B); }
+#ui-mode-switch[aria-checked="true"] .uims-knob { transform: translateX(17px); }
 #ui-mode-switch .uims-label { white-space: nowrap; }
-#ui-mode-switch:hover { box-shadow: 0 10px 26px rgba(15,18,25,0.2); }
 
 @media (max-width: 480px) {
   #ui-mode-switch .uims-label { display: none; }
-  #ui-mode-switch { padding: 7px; }
+  #ui-mode-switch { padding: 8px; }
 }
