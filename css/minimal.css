@@ -43,21 +43,43 @@ body[data-ui="minimal"] .sky,
 body[data-ui="minimal"] .stage .sun,
 body[data-ui="minimal"] .stage .orb,
 body[data-ui="minimal"] .login-deco,
+body[data-ui="minimal"] .login-logo,
 body[data-ui="minimal"] .intro-wreaths,
 body[data-ui="minimal"] .pc .corner,
-body[data-ui="minimal"] .fact {
+body[data-ui="minimal"] .fact,
+/* Bỏ hẳn khối hero (ảnh + tranh minh họa Văn Miếu) và các khối minh họa khác */
+body[data-ui="minimal"] .hero,
+body[data-ui="minimal"] .hero-wrap,
+body[data-ui="minimal"] .hs,
+body[data-ui="minimal"] .hs-info,
+body[data-ui="minimal"] .booksec,
+body[data-ui="minimal"] .blob,
+body[data-ui="minimal"] .mock,
+/* Bỏ icon minh họa trong các thẻ — chỉ còn phân biệt bằng màu chủ đề */
+body[data-ui="minimal"] .ico {
   display: none !important;
 }
 
-/* Card/khối nội dung: phẳng, viền mảnh, nhiều khoảng trắng hơn bản gốc */
+/* Card/khối nội dung: phẳng, viền mảnh, nhiều khoảng trắng hơn bản gốc.
+   Phân biệt / nhấn mạnh chỉ bằng 1 vệt màu chủ đề bên trái — không icon, không ảnh. */
 body[data-ui="minimal"] .card,
 body[data-ui="minimal"] .pc,
 body[data-ui="minimal"] .login-card,
 body[data-ui="minimal"] .glass {
   background: var(--bg2) !important;
   border: 1px solid var(--border) !important;
+  border-left: 4px solid var(--accent) !important;
   border-radius: var(--radius) !important;
   padding: 1.15em !important;
+}
+
+/* Hero đã bị gỡ bỏ toàn bộ: tiêu đề từng mục chỉ còn phân biệt bằng màu chủ đề */
+body[data-ui="minimal"] .sec-head h2 {
+  color: var(--accent) !important;
+}
+body[data-ui="minimal"] .chip {
+  background: color-mix(in srgb, var(--accent) 14%, white) !important;
+  color: var(--accent) !important;
 }
 
 /* Tiêu đề: đậm, rõ, bỏ gạch chân trang trí */
