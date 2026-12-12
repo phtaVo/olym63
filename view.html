@@ -45,6 +45,7 @@ details{margin:4px 0 4px 18px;border-left:2px solid var(--line);padding-left:12p
 .cite{display:none}
 #err{text-align:center;padding:60px 20px}
 </style>
+<link rel="stylesheet" href="css/minimal.css?v=1">
 </head>
 <body>
 <header><img src="assets/logo.png?v=2" alt="" onerror="this.style.display='none'"><b>Olym63</b><a class="btn p" href="./">Mở Olym63</a></header>
@@ -119,5 +120,6 @@ const SU = u => (/^https?:\/\//i.test(String(u)) ? u : '#');
 function links(d) { return d.map(it => `<div class="lk"><b>${E(it.term)}</b>${(it.wiki || []).map(w => `<div><a href="${E(SU(w.url))}" target="_blank" rel="noopener noreferrer">${E(w.title)}</a> <span class="note">· ${E((w.snippet || '').slice(0, 110))}</span></div>`).join('')}<div class="note"><a href="${E(SU(it.g))}" target="_blank" rel="noopener noreferrer">Google</a> · <a href="${E(SU(it.sc))}" target="_blank" rel="noopener noreferrer">Scholar</a> · <a href="${E(SU(it.yt))}" target="_blank" rel="noopener noreferrer">YouTube</a></div></div>`).join(''); }
 window.addEventListener('hashchange', load); load();
 </script>
+<script src="js/minimal-ui.js?v=1" defer></script>
 </body>
 </html>
