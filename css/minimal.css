@@ -1,31 +1,31 @@
 /* ====================================================================
-   OLYM63 · GIAO DIỆN TỐI GIẢN (minimal mode)
-   Chỉ áp dụng khi <body data-ui="minimal">. Mặc định (không có thuộc
-   tính này) trang vẫn hiển thị y nguyên giao diện gốc.
-   Mục tiêu: nhẹ hơn (tắt animation/backdrop-blur/gradient), bớt chi
-   tiết trang trí, chữ to-rõ-tương phản cao, bố cục vẫn logic như cũ.
+   OLYM63 · GIAO DIỆN TỐI GIẢN (minimal mode) — bản thiết kế lại
+   Chỉ áp dụng khi <body data-ui="minimal">. Không bật thì trang vẫn
+   y nguyên giao diện gốc. Hướng thiết kế mới: phẳng - hiện đại - nhiều
+   khoảng trắng, 1 màu nhấn duy nhất, chữ to rõ, bỏ hẳn hiệu ứng nặng.
    ==================================================================== */
 
 body[data-ui="minimal"] {
-  /* Bảng màu phẳng, tương phản cao, bớt hiệu ứng */
-  --bg: #f3f4f6;
+  --bg: #fafafa;
   --bg2: #ffffff;
-  --bg3: #eceef2;
-  --border: #d7dae2;
-  --text: #15181f;
-  --text-muted: #55596a;
+  --bg3: #f1f2f4;
+  --border: #e3e5ea;
+  --text: #16181d;
+  --text-muted: #6b7080;
   --shadow: none;
   --shadow-lg: none;
-  --radius: 10px;
-  font-size: 17px;
+  --radius: 8px;
+  font-size: 18px;
+  line-height: 1.55;
+  letter-spacing: 0;
 }
 
-/* Tắt mọi hiệu ứng chuyển động + đổ bóng mờ (blur) nặng để chạy nhẹ hơn */
+/* Tắt mọi hiệu ứng chuyển động/đổ bóng/mờ nặng -> nhẹ máy hơn hẳn */
 body[data-ui="minimal"] *,
 body[data-ui="minimal"] *::before,
 body[data-ui="minimal"] *::after {
   animation: none !important;
-  transition: background-color .12s linear, border-color .12s linear, color .12s linear !important;
+  transition: background-color .12s linear, border-color .12s linear, color .12s linear, opacity .12s linear !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
@@ -33,8 +33,7 @@ body[data-ui="minimal"] *::after {
   background-image: none !important;
 }
 
-/* Bỏ lớp phủ gradient nền + mọi chi tiết trang trí thuần hình ảnh/hoạt họa
-   (không ảnh hưởng bố cục, vì các lớp này vốn position:absolute/pointer-events:none) */
+/* Bỏ toàn bộ chi tiết thuần trang trí (không đụng bố cục/logic) */
 body[data-ui="minimal"]::before,
 body[data-ui="minimal"] .dec-layer,
 body[data-ui="minimal"] .dc,
@@ -50,24 +49,28 @@ body[data-ui="minimal"] .fact {
   display: none !important;
 }
 
-/* Khối chữ & card: bo góc nhỏ lại, nền phẳng, viền rõ thay cho đổ bóng */
+/* Card/khối nội dung: phẳng, viền mảnh, nhiều khoảng trắng hơn bản gốc */
 body[data-ui="minimal"] .card,
 body[data-ui="minimal"] .pc,
 body[data-ui="minimal"] .login-card,
 body[data-ui="minimal"] .glass {
   background: var(--bg2) !important;
-  border: 1.5px solid var(--border) !important;
+  border: 1px solid var(--border) !important;
   border-radius: var(--radius) !important;
+  padding: 1.15em !important;
 }
 
-/* Chữ to - rõ - đậm hơn cho dễ đọc */
-body[data-ui="minimal"] h1, body[data-ui="minimal"] h2, body[data-ui="minimal"] h3 {
-  letter-spacing: 0 !important;
+/* Tiêu đề: đậm, rõ, bỏ gạch chân trang trí */
+body[data-ui="minimal"] h1,
+body[data-ui="minimal"] h2,
+body[data-ui="minimal"] h3 {
   font-weight: 800 !important;
+  letter-spacing: 0 !important;
+  color: var(--text) !important;
 }
 body[data-ui="minimal"] .sec-head h2::after { display: none !important; }
 
-/* Nút bấm: phẳng, to, rõ, không hiệu ứng phóng to khi hover */
+/* Nút bấm trong trang: phẳng, to, 1 màu nhấn duy nhất */
 body[data-ui="minimal"] .btn,
 body[data-ui="minimal"] button {
   border-radius: 8px !important;
@@ -75,18 +78,59 @@ body[data-ui="minimal"] button {
 body[data-ui="minimal"] .btn:hover,
 body[data-ui="minimal"] button:hover {
   transform: none !important;
+  opacity: .88;
 }
 
-/* Nút gạt giao diện (do js/minimal-ui.js tạo) */
-#ui-mode-toggle {
-  position: fixed; right: 16px; bottom: 16px; z-index: 9999;
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 14px; border-radius: 999px;
-  background: #15181f; color: #fff;
-  font: 700 13px/1.2 var(--font-body, 'Barlow', sans-serif);
-  border: 2px solid rgba(255,255,255,0.18);
-  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-  cursor: pointer; user-select: none;
+/* ====================================================================
+   NÚT GẠT (switch) chuyển "Giao diện đầy đủ" / "Giao diện tối giản"
+   Luôn hiển thị ở mọi trang (mặc định ở trạng thái TẮT = giữ giao diện
+   gốc). Thiết kế dạng công tắc gạt thật, có nhãn 2 bên, không che nội
+   dung trang vì đặt cố định ở góc, bo tròn viên thuốc.
+   ==================================================================== */
+#ui-mode-switch {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e3e5ea;
+  border-radius: 999px;
+  padding: 7px 14px 7px 7px;
+  box-shadow: 0 8px 22px rgba(15,18,25,0.14);
+  font: 600 13.5px/1 'Barlow', system-ui, sans-serif;
+  color: #16181d;
+  cursor: pointer;
+  user-select: none;
 }
-#ui-mode-toggle:hover { opacity: 0.92; }
-#ui-mode-toggle .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; flex: none; }
+#ui-mode-switch .uims-track {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: #d7dae2;
+  flex: none;
+  transition: background-color .18s ease;
+}
+#ui-mode-switch .uims-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  transition: transform .18s ease;
+}
+#ui-mode-switch[aria-checked="true"] .uims-track { background: #16181d; }
+#ui-mode-switch[aria-checked="true"] .uims-knob { transform: translateX(18px); }
+#ui-mode-switch .uims-label { white-space: nowrap; }
+#ui-mode-switch:hover { box-shadow: 0 10px 26px rgba(15,18,25,0.2); }
+
+@media (max-width: 480px) {
+  #ui-mode-switch .uims-label { display: none; }
+  #ui-mode-switch { padding: 7px; }
+}
