@@ -38,6 +38,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 10px;
 .chip.bad{background:rgba(217,48,37,.12);color:var(--bad)}h2{font:700 19px 'Inter Tight';margin:0 0 10px}.mt{margin-top:18px}
 .pr{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;align-items:center}.pr input{margin:0}
 </style>
+<link rel="stylesheet" href="css/minimal.css?v=1">
 </head>
 <body>
 <header><img src="assets/logo.png?v=2" alt="" onerror="this.style.display='none'"><b>Olym63 · API key AI &amp; chi phí</b><a class="btn" href="admin-content.html">Quản trị nội dung</a><a class="btn" href="./">Về trang chính</a></header>
@@ -124,5 +125,6 @@ async function savePrices() { const models = Object.assign({}, PRICE); document.
 async function saveLimit() { try { await api('/admin/ai/settings', { method: 'POST', body: JSON.stringify({ limit: $('lim').value }) }); toast('Đã lưu giới hạn'); load(); } catch (e) { toast(e.message); } }
 init();
 </script>
+<script src="js/minimal-ui.js?v=1" defer></script>
 </body>
 </html>
