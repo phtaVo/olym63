@@ -1,0 +1,92 @@
+/* ====================================================================
+   OLYM63 · GIAO DIỆN TỐI GIẢN (minimal mode)
+   Chỉ áp dụng khi <body data-ui="minimal">. Mặc định (không có thuộc
+   tính này) trang vẫn hiển thị y nguyên giao diện gốc.
+   Mục tiêu: nhẹ hơn (tắt animation/backdrop-blur/gradient), bớt chi
+   tiết trang trí, chữ to-rõ-tương phản cao, bố cục vẫn logic như cũ.
+   ==================================================================== */
+
+body[data-ui="minimal"] {
+  /* Bảng màu phẳng, tương phản cao, bớt hiệu ứng */
+  --bg: #f3f4f6;
+  --bg2: #ffffff;
+  --bg3: #eceef2;
+  --border: #d7dae2;
+  --text: #15181f;
+  --text-muted: #55596a;
+  --shadow: none;
+  --shadow-lg: none;
+  --radius: 10px;
+  font-size: 17px;
+}
+
+/* Tắt mọi hiệu ứng chuyển động + đổ bóng mờ (blur) nặng để chạy nhẹ hơn */
+body[data-ui="minimal"] *,
+body[data-ui="minimal"] *::before,
+body[data-ui="minimal"] *::after {
+  animation: none !important;
+  transition: background-color .12s linear, border-color .12s linear, color .12s linear !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  background-image: none !important;
+}
+
+/* Bỏ lớp phủ gradient nền + mọi chi tiết trang trí thuần hình ảnh/hoạt họa
+   (không ảnh hưởng bố cục, vì các lớp này vốn position:absolute/pointer-events:none) */
+body[data-ui="minimal"]::before,
+body[data-ui="minimal"] .dec-layer,
+body[data-ui="minimal"] .dc,
+body[data-ui="minimal"] .orn,
+body[data-ui="minimal"] .paper,
+body[data-ui="minimal"] .sky,
+body[data-ui="minimal"] .stage .sun,
+body[data-ui="minimal"] .stage .orb,
+body[data-ui="minimal"] .login-deco,
+body[data-ui="minimal"] .intro-wreaths,
+body[data-ui="minimal"] .pc .corner,
+body[data-ui="minimal"] .fact {
+  display: none !important;
+}
+
+/* Khối chữ & card: bo góc nhỏ lại, nền phẳng, viền rõ thay cho đổ bóng */
+body[data-ui="minimal"] .card,
+body[data-ui="minimal"] .pc,
+body[data-ui="minimal"] .login-card,
+body[data-ui="minimal"] .glass {
+  background: var(--bg2) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+}
+
+/* Chữ to - rõ - đậm hơn cho dễ đọc */
+body[data-ui="minimal"] h1, body[data-ui="minimal"] h2, body[data-ui="minimal"] h3 {
+  letter-spacing: 0 !important;
+  font-weight: 800 !important;
+}
+body[data-ui="minimal"] .sec-head h2::after { display: none !important; }
+
+/* Nút bấm: phẳng, to, rõ, không hiệu ứng phóng to khi hover */
+body[data-ui="minimal"] .btn,
+body[data-ui="minimal"] button {
+  border-radius: 8px !important;
+}
+body[data-ui="minimal"] .btn:hover,
+body[data-ui="minimal"] button:hover {
+  transform: none !important;
+}
+
+/* Nút gạt giao diện (do js/minimal-ui.js tạo) */
+#ui-mode-toggle {
+  position: fixed; right: 16px; bottom: 16px; z-index: 9999;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-radius: 999px;
+  background: #15181f; color: #fff;
+  font: 700 13px/1.2 var(--font-body, 'Barlow', sans-serif);
+  border: 2px solid rgba(255,255,255,0.18);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  cursor: pointer; user-select: none;
+}
+#ui-mode-toggle:hover { opacity: 0.92; }
+#ui-mode-toggle .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; flex: none; }
