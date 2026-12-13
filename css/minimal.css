@@ -1,51 +1,75 @@
 /* ====================================================================
-   OLYM63 · GIAO DIỆN TỐI GIẢN (minimal mode) — bản kính mờ (glass)
+   OLYM63 · GIAO DIỆN TỐI GIẢN (minimal mode) — bản thiết kế lại v3
    Chỉ áp dụng khi <body data-ui="minimal">. Không bật thì trang vẫn y
-   nguyên giao diện gốc. Hướng thiết kế: bỏ hero/ảnh/icon minh họa,
-   chỉ còn chữ + màu chủ đề, nhưng vẫn kính - mềm mại - bo tròn - có
-   hiệu ứng mượt khi tương tác (không quá vuông góc, không trần trụi).
+   nguyên giao diện gốc.
+   Hướng mới: sạch - hiện đại - nhiều khoảng trắng, kiểu dashboard
+   SaaS (Linear/Stripe/Notion), bo góc vừa phải (không quá tròn, không
+   quá vuông), bóng rất mảnh để tạo chiều sâu, 1 màu nhấn duy nhất,
+   bỏ hẳn hero/ảnh/icon minh họa. Không phủ gradient màu lên cả trang
+   (tránh bị vàng/xỉn), chỉ dùng màu nhấn ở điểm nhỏ.
    ==================================================================== */
 
+/* Lưu ý: các theme màu (data-mode + data-acc, vd "gold") định nghĩa lại
+   --bg/--border/--text/--accent... với độ ưu tiên CSS cao hơn (2 thuộc
+   tính cùng lúc). Phải thêm !important ở đây thì mới thắng được.
+   Giao diện tối giản giờ LUÔN dùng 1 màu xanh dương làm mặc định —
+   không theo theme màu người dùng đang chọn ở giao diện gốc nữa. */
 body[data-ui="minimal"] {
-  --bg: #f0f2f7;
-  --bg2: #ffffff;
-  --bg3: #e9ecf3;
-  --border: rgba(16,24,43,0.08);
-  --text: #171a22;
-  --text-muted: #666c7d;
-  --shadow: 0 10px 30px -12px rgba(20,30,60,0.18);
-  --shadow-lg: 0 18px 46px -16px rgba(20,30,60,0.22);
-  --radius: 20px;
-  font-size: 17.5px;
+  --bg: #f6f7f9 !important;
+  --bg2: #ffffff !important;
+  --bg3: #eef0f3 !important;
+  --border: #e6e8ec !important;
+  --text: #14161c !important;
+  --text-muted: #6b7080 !important;
+  --shadow: 0 1px 2px rgba(15,18,30,0.04), 0 6px 16px rgba(15,18,30,0.05) !important;
+  --shadow-lg: 0 2px 4px rgba(15,18,30,0.05), 0 14px 30px rgba(15,18,30,0.09) !important;
+  --radius: 14px !important;
+  --accent: #2563eb !important;
+  --acc: #2563eb !important;
+  --accent-dark: #1d4ed8 !important;
+  --accent-light: #3b82f6 !important;
+  --accent-soft: rgba(37,99,235,.12) !important;
+  --btn1: #3b82f6 !important;
+  --btn2: #1d4ed8 !important;
+  --btn-ink: #fff !important;
+  --em: #1d4ed8 !important;
+  font-size: 17px;
   line-height: 1.6;
   letter-spacing: 0;
+  font-family: 'Inter', 'Barlow', system-ui, sans-serif;
 }
 
-/* Vẫn nhẹ máy: bỏ animation nặng, nhưng GIỮ transition mượt cho mọi
-   tương tác (hover/focus) — khác bản trước là tắt sạch hiệu ứng */
+body[data-ui="minimal"],
+body[data-ui="minimal"] #home-screen,
+body[data-ui="minimal"] .screen {
+  background: var(--bg) !important;
+}
+
+/* Nhẹ máy: bỏ animation nặng, giữ transition mượt cho tương tác */
 body[data-ui="minimal"] *,
 body[data-ui="minimal"] *::before,
 body[data-ui="minimal"] *::after {
   animation: none !important;
-  transition: background-color .22s ease, border-color .22s ease, color .22s ease,
-              opacity .22s ease, transform .22s cubic-bezier(.22,1,.36,1),
-              box-shadow .22s ease, backdrop-filter .22s ease !important;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease,
+              opacity .18s ease, transform .18s cubic-bezier(.22,1,.36,1),
+              box-shadow .18s ease !important;
 }
 
-/* Nền trang: thêm 1 lớp gradient dịu + mờ nhẹ phía sau cho cảm giác "kính",
-   thay cho lớp phủ nặng của giao diện gốc */
-body[data-ui="minimal"] { background: var(--bg); }
+/* Không phủ gradient màu lên toàn trang nữa — chỉ 1 viền màu nhấn rất
+   mảnh sát mép trên, tinh tế, không làm xỉn màu nền */
 body[data-ui="minimal"]::before {
   content: '';
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background:
-    radial-gradient(60% 40% at 15% -5%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    radial-gradient(50% 35% at 100% 10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
-  opacity: 1 !important;
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 250;
+  background: var(--accent);
+  opacity: .9;
+}
+/* Bỏ lớp phủ vàng nâu (vignette multiply) phủ toàn khung trang của bản gốc */
+body[data-ui="minimal"] .pg::after,
+body[data-ui="minimal"] .face::after {
+  display: none !important;
 }
 
-/* Bỏ toàn bộ chi tiết thuần trang trí/minh họa (hero, ảnh, icon...) —
-   không đụng bố cục/logic, chỉ ẩn phần hình ảnh */
+/* Bỏ toàn bộ hero / ảnh minh họa / icon trang trí — chỉ còn chữ + màu nhấn */
 body[data-ui="minimal"] .dec-layer,
 body[data-ui="minimal"] .dc,
 body[data-ui="minimal"] .orn,
@@ -58,8 +82,7 @@ body[data-ui="minimal"] .login-logo,
 body[data-ui="minimal"] .intro-wreaths,
 body[data-ui="minimal"] .pc .corner,
 body[data-ui="minimal"] .fact,
-body[data-ui="minimal"] .hero,
-body[data-ui="minimal"] .hero-wrap,
+/* Hero vẫn GIỮ LẠI (chỉ bỏ phần tranh minh họa bên trong) */
 body[data-ui="minimal"] .hs,
 body[data-ui="minimal"] .hs-info,
 body[data-ui="minimal"] .booksec,
@@ -69,121 +92,224 @@ body[data-ui="minimal"] .ico {
   display: none !important;
 }
 
-/* Card/khối nội dung: hiệu ứng KÍNH MỜ thật (glassmorphism) — nền bán
-   trong suốt + backdrop-blur, bo tròn lớn, viền sáng mảnh, đổ bóng dịu.
-   Phân biệt mục chỉ bằng 1 chấm/vệt màu chủ đề, không icon, không ảnh. */
+/* ====================================================================
+   HERO: giữ lại, dựng kiểu mới — chỉ chữ, to, hiện đại, 1 cột, nút lớn
+   (bản gốc dùng ảnh làm nền để căn chiều cao nên phải đặt lại layout) */
+body[data-ui="minimal"] .hero,
+body[data-ui="minimal"] .hero-wrap {
+  display: block !important;
+  min-height: auto !important;
+  padding: 88px 0 56px !important;
+}
+body[data-ui="minimal"] .hero-scene {
+  position: static !important;
+  width: auto !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+}
+body[data-ui="minimal"] .hero-text {
+  position: static !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: 760px !important;
+  text-align: left !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+body[data-ui="minimal"] .hero-text h1 {
+  font-size: clamp(34px, 5vw, 58px) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.03em !important;
+}
+body[data-ui="minimal"] .hero-text h1 em {
+  font-style: normal !important;
+  background: linear-gradient(135deg, var(--accent), #7dd3fc) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  color: transparent !important;
+}
+body[data-ui="minimal"] .hero-text p.lead {
+  font-size: 18px !important;
+  max-width: 620px !important;
+  margin: 20px 0 30px !important;
+}
+body[data-ui="minimal"] .hero .cta,
+body[data-ui="minimal"] .hero-text .cta {
+  gap: 14px !important;
+}
+
+/* Khi hero có mặt, mục kế tiếp vẫn cần khoảng đệm hợp lý */
+body[data-ui="minimal"] .page-head {
+  margin-top: 28px !important;
+}
+
+/* Card/khối nội dung: nền trắng phẳng, viền mảnh, bóng rất nhẹ (độ sâu
+   nhỏ) thay vì kính mờ (vì không còn nền hình ảnh phía sau để "soi
+   kính" nên blur chỉ làm xỉn màu) — đây là ngôn ngữ thiết kế dashboard
+   hiện đại, sạch, không phô trương. */
 body[data-ui="minimal"] .card,
 body[data-ui="minimal"] .pc,
 body[data-ui="minimal"] .login-card,
 body[data-ui="minimal"] .glass {
-  background: rgba(255,255,255,0.62) !important;
-  backdrop-filter: blur(18px) saturate(1.4) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(1.4) !important;
-  border: 1px solid rgba(255,255,255,0.5) !important;
+  background: var(--bg2) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--border) !important;
   border-radius: var(--radius) !important;
   box-shadow: var(--shadow) !important;
-  padding: 1.3em !important;
-  position: relative;
+  padding: 22px !important;
 }
-body[data-ui="minimal"] .card::before,
-body[data-ui="minimal"] .pc::before {
-  content: '';
-  position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px;
-  border-radius: 99px;
-  background: var(--accent);
-  opacity: .85;
-}
-body[data-ui="minimal"] .card,
-body[data-ui="minimal"] .pc { padding-left: 1.6em !important; }
 
-/* Hover mượt, nhẹ nhàng (không giật, không quá "nặng tay") */
+/* Phân biệt mục chỉ bằng 1 ô vuông nhỏ màu nhấn phía trên tiêu đề —
+   gọn, hiện đại, không icon, không ảnh, không dải màu to bản */
+body[data-ui="minimal"] .pc h3,
+body[data-ui="minimal"] .card h3,
+body[data-ui="minimal"] .st h3 {
+  position: relative;
+  padding-top: 14px;
+}
+body[data-ui="minimal"] .pc h3::before,
+body[data-ui="minimal"] .card h3::before {
+  content: '';
+  position: absolute; left: 0; top: 0;
+  width: 18px; height: 4px; border-radius: 3px;
+  background: var(--accent);
+}
+
+/* Hover mượt, tinh tế: nhấc nhẹ + viền sáng màu nhấn, không nhòe không giật */
 body[data-ui="minimal"] .pc:hover,
 body[data-ui="minimal"] .card:hover {
-  transform: translateY(-3px) !important;
+  transform: translateY(-2px) !important;
   box-shadow: var(--shadow-lg) !important;
-  background: rgba(255,255,255,0.78) !important;
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border)) !important;
 }
 
-/* Tiêu đề: đậm, rõ, màu chủ đề thay cho gạch chân trang trí */
+/* Tiêu đề chính & tiêu đề mục: đậm, rõ, font hiện đại hơn bản gốc */
 body[data-ui="minimal"] h1,
 body[data-ui="minimal"] h2,
 body[data-ui="minimal"] h3 {
+  font-family: 'Inter', 'Barlow', sans-serif !important;
   font-weight: 800 !important;
-  letter-spacing: 0 !important;
+  letter-spacing: -0.01em !important;
   color: var(--text) !important;
 }
-body[data-ui="minimal"] .sec-head h2 { color: var(--accent) !important; }
 body[data-ui="minimal"] .sec-head h2::after { display: none !important; }
+body[data-ui="minimal"] .sec { margin-top: 64px !important; }
+body[data-ui="minimal"] .sec-head { margin-bottom: 24px !important; }
 
 body[data-ui="minimal"] .chip {
-  background: color-mix(in srgb, var(--accent) 16%, white) !important;
+  background: color-mix(in srgb, var(--accent) 12%, white) !important;
   color: var(--accent) !important;
-  border-radius: 99px !important;
+  border-radius: 7px !important;
+  font-weight: 700 !important;
 }
 
-/* Nút bấm: bo tròn mềm (pill), kính nhẹ, hiệu ứng nhấn mượt */
+/* Các bước trong "Vòng học khép kín": số thứ tự vuông bo nhẹ, không tròn to */
+body[data-ui="minimal"] .flow .st::before {
+  border-radius: 8px !important;
+}
+
+/* Nút bấm: to hơn hẳn bản trước, bo góc vừa phải, 1 màu nhấn (xanh dương) */
 body[data-ui="minimal"] .btn,
 body[data-ui="minimal"] button {
-  border-radius: 999px !important;
+  border-radius: 10px !important;
 }
 body[data-ui="minimal"] .btn:hover,
 body[data-ui="minimal"] button:hover {
-  transform: translateY(-1px) !important;
-  filter: brightness(1.04);
+  transform: none !important;
+  filter: brightness(1.05);
 }
 body[data-ui="minimal"] .btn:active,
 body[data-ui="minimal"] button:active {
-  transform: translateY(0) scale(.98) !important;
+  filter: brightness(0.97);
+}
+
+/* Nút hành động chính (CTA): to, bo tròn hẳn (pill), nổi bật hẳn lên —
+   tương phản có chủ đích với thẻ bo vừa phải ở trên */
+body[data-ui="minimal"] .pbtn {
+  padding: 17px 32px !important;
+  font-size: 16.5px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+}
+body[data-ui="minimal"] .pbtn.p {
+  background: linear-gradient(135deg, var(--accent-light), var(--accent-dark)) !important;
+  color: #fff !important;
+  box-shadow: 0 14px 30px -10px rgba(37,99,235,.55) !important;
+  border: none !important;
+}
+body[data-ui="minimal"] .pbtn:not(.p) {
+  background: var(--bg2) !important;
+  color: var(--text) !important;
+  border: 1.5px solid var(--border) !important;
+}
+body[data-ui="minimal"] .pbtn.p:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 18px 36px -10px rgba(37,99,235,.65) !important;
+}
+body[data-ui="minimal"] .pbtn:not(.p):hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+/* Thanh điều hướng trên cùng: giữ bố cục, làm phẳng/sắc nét hơn —
+   bỏ blur (không còn gì phía sau để soi), viền mảnh rõ ràng */
+body[data-ui="minimal"] #topnav {
+  background: rgba(255,255,255,0.96) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow) !important;
+}
+body[data-ui="minimal"] .nav-link.on {
+  border-radius: 8px !important;
 }
 
 /* ====================================================================
-   NÚT GẠT (switch) — cũng mang phong cách kính mờ, bo tròn mềm
+   NÚT GẠT (switch) — phẳng, sạch, sắc nét, cùng ngôn ngữ với card
    ==================================================================== */
 #ui-mode-switch {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  right: 18px;
+  bottom: 18px;
   z-index: 9999;
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(255,255,255,0.6);
-  backdrop-filter: blur(16px) saturate(1.5);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  border: 1px solid rgba(255,255,255,0.55);
+  background: #ffffff;
+  border: 1px solid #e6e8ec;
   border-radius: 999px;
   padding: 8px 16px 8px 8px;
-  box-shadow: 0 12px 30px -10px rgba(15,18,25,0.3);
-  font: 600 13.5px/1 'Barlow', system-ui, sans-serif;
-  color: #171a22;
+  box-shadow: 0 2px 6px rgba(15,18,30,0.06), 0 10px 24px rgba(15,18,30,0.1);
+  font: 600 13.5px/1 'Inter', 'Barlow', system-ui, sans-serif;
+  color: #14161c;
   cursor: pointer;
   user-select: none;
-  transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, background-color .22s ease;
+  transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease;
 }
 #ui-mode-switch:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 36px -10px rgba(15,18,25,0.38);
-  background: rgba(255,255,255,0.78);
+  box-shadow: 0 4px 10px rgba(15,18,30,0.08), 0 16px 32px rgba(15,18,30,0.14);
 }
 #ui-mode-switch .uims-track {
   position: relative;
-  width: 42px;
-  height: 25px;
+  width: 40px;
+  height: 23px;
   border-radius: 999px;
-  background: rgba(16,24,43,0.18);
+  background: #e2e4ea;
   flex: none;
-  transition: background-color .22s ease;
+  transition: background-color .18s ease;
 }
 #ui-mode-switch .uims-knob {
   position: absolute;
   top: 2.5px;
   left: 2.5px;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-  transition: transform .26s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+  transition: transform .22s cubic-bezier(.3,1.3,.6,1);
 }
 #ui-mode-switch[aria-checked="true"] .uims-track { background: var(--accent, #0A2E6B); }
 #ui-mode-switch[aria-checked="true"] .uims-knob { transform: translateX(17px); }
