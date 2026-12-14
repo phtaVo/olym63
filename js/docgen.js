@@ -30,7 +30,10 @@ const DOCGEN = (() => {
 
   // ---------- khối ----------
   function blocks(md) {
-    const L = String(md || '').replace(/\r/g, '').split('\n'), B = []; let i = 0;
+    // Chuẩn hoá Unicode (NFC) để dấu tiếng Việt không bị tách rời khỏi chữ cái khi hiển thị
+    // (vd "tê" + dấu sắc rời ra thay vì ghép thành "tế") — phòng trường hợp văn bản AI/nguồn
+    // ngoài trả về dạng NFD chưa ghép dấu.
+    const L = String(md || '').normalize('NFC').replace(/\r/g, '').split('\n'), B = []; let i = 0;
     const isRow = l => /^\s*\|.*\|\s*$/.test(l), isSep = l => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l);
     while (i < L.length) {
       const l = L[i];
@@ -111,7 +114,7 @@ const DOCGEN = (() => {
       if (b.k === 'h') {
         const top = opt.center1 !== false && b.l === 1 && first; first = false;
         kids.push(new Paragraph({ heading: H[Math.min(b.l, 4)], alignment: top ? AlignmentType.CENTER : AlignmentType.LEFT, children: mk(b.r) }));
-      } else if (b.k === 'p') { first = false; kids.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 120, line: 312 }, children: mk(b.r) })); }
+      } else if (b.k === 'p') { first = false; kids.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, indent: { firstLine: 397 }, spacing: { after: 120, line: 312 }, children: mk(b.r) })); }
       else if (b.k === 'quote') kids.push(new Paragraph({ indent: { left: 567 }, border: { left: { style: BorderStyle.SINGLE, size: 12, color: '9AA0A6', space: 8 } }, spacing: { after: 120 }, children: mk(b.r.map(r => Object.assign({}, r, { i: 1 }))) }));
       else if (b.k === 'hr') kids.push(new Paragraph({ border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'BDC1C6', space: 1 } }, spacing: { after: 120 }, children: [] }));
       else if (b.k === 'li') {
@@ -161,7 +164,21 @@ const DOCGEN = (() => {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
   const fname = t => (String(t || 'tai-lieu').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'tai-lieu');
-  const STYLE = '<style>body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.5}h1{font-size:18pt;text-align:center;color:#1F3864}h2{font-size:15pt;color:#1F3864}h3{font-size:13pt;color:#2F5496}table{border-collapse:collapse}td,th{border:1px solid #bdc1c6;padding:4px 8px}th{background:#e8f0fe}</style>';
+  const STYLE = '<style>' +
+    'body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.6;color:#1a1a1a;max-width:860px;margin:0 auto}' +
+    'h1{font-size:19pt;text-align:center;color:#1F3864;margin:0 0 6px;padding-bottom:10px;border-bottom:2px solid #1F3864;letter-spacing:.2px}' +
+    'h2{font-size:15pt;color:#1F3864;margin:26px 0 10px;padding-left:10px;border-left:4px solid #1F3864}' +
+    'h3{font-size:13.5pt;color:#2F5496;margin:18px 0 8px;font-weight:700}' +
+    'h4{font-size:13pt;color:#2F5496;margin:14px 0 6px;font-style:italic}' +
+    'p{margin:0 0 12px;text-align:justify;text-indent:22px}' +
+    'ul,ol{margin:0 0 12px;padding-left:28px} li{margin:4px 0;text-align:justify}' +
+    'blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #9aa0a6;color:#444;font-style:italic;background:#f8f9fa}' +
+    'hr{border:none;border-top:1px solid #bdc1c6;margin:20px 0}' +
+    'table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12pt}' +
+    'td,th{border:1px solid #bdc1c6;padding:6px 10px}th{background:#e8f0fe;font-weight:700}' +
+    'code{background:#f1f3f4;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace;font-size:.95em}' +
+    'a{color:#1155cc}' +
+    '</style>';
   // Dán vào Google Docs giữ nguyên tiêu đề, bảng, danh sách: ghi HTML vào clipboard rồi mở tài liệu trống
   async function copyRich(text) {
     const html = STYLE + md(text), plainTxt = String(text);
