@@ -198,25 +198,30 @@ const PORTAL = (() => {
       const n = REPLAY.count(o.mode), on = REPLAY.isOn(o.mode);
       return `<label class="rp-row ${n ? '' : 'off'}" title="${n ? 'Chỉ lấy lại các câu bạn đã gặp ở phần này' : 'Chơi một ván trước để có câu luyện lại'}"><input type="checkbox" ${on ? 'checked' : ''} ${n ? '' : 'disabled'} onchange="REPLAY.set('${o.mode}', this.checked)"><span class="rp-sw"></span><span class="rp-t">Chơi lại câu đã luyện<small>${n ? n + ' câu' : 'chưa có câu nào'}</small></span></label>`;
     };
-    const card = (o, i) => `<div class="pcw"><button class="mode-card rv ${o.lock ? 'locked' : ''}" style="--d:${i * .05}s" onclick="${o.lock ? `showComingSoon('${o.name}')` : o.fn}">
-        <div class="mode-art">${IC(o.ic)}<span class="num">${o.lock ? 'Sắp ra mắt' : o.num}</span></div><h3>${o.name}</h3><div class="meta">${o.meta}</div></button>${rpRow(o)}</div>`;
+    const card = (o, i) => `<div class="bt bt-${o.art}">
+        <button class="mode-card ${o.lock ? 'locked' : ''}" onclick="${o.lock ? `showComingSoon('${o.name}')` : o.fn}">
+          <div class="mode-art">${ART(o.art)}<span class="num">${o.lock ? 'Sắp ra mắt' : o.num}</span></div>
+          <div class="mode-body"><h3>${o.name}</h3><div class="chips">${o.meta.map(m => `<span>${m}</span>`).join('')}</div>${o.lock ? '' : `<span class="go" aria-hidden="true">${IC('play')}</span>`}</div>
+        </button>${rpRow(o)}</div>`;
     const sets = {
       olympia: [
-        { ic: 'bolt', num: 'Phần 01', name: 'Khởi Động', mode: 'khoi_dong', meta: `${G.KHOI_DONG_TIME} giây · ${G.KHOI_DONG_COUNT} câu · +10 điểm mỗi câu`, fn: "openSourcePicker('khoi_dong')" },
-        { ic: 'puzzle', num: 'Phần 02', name: 'Vượt Chướng Ngại Vật', mode: 'vcnv', meta: `${G.VCNV_COUNT} câu · hình ảnh và từ khóa`, fn: "startGame('vcnv')" },
-        { ic: 'play', num: 'Phần 03', name: 'Tăng Tốc', mode: 'tang_toc', meta: `${G.TANG_TOC_COUNT} câu · hình ảnh, video · tối đa 40 điểm`, fn: "startGame('tang_toc')" },
-        { ic: 'trophy', num: 'Phần 04', name: 'Về Đích', mode: 've_dich', meta: '3 câu · chọn gói 20 hoặc 30 điểm · Ngôi sao hy vọng', fn: "openSourcePicker('ve_dich')" }],
+        { art: 'khoi_dong', num: 'Phần 01', name: 'Khởi Động', mode: 'khoi_dong', meta: [`${G.KHOI_DONG_TIME} giây`, `${G.KHOI_DONG_COUNT} câu`, '+10 mỗi câu'], fn: "openSourcePicker('khoi_dong')" },
+        { art: 'vcnv', num: 'Phần 02', name: 'Vượt Chướng Ngại Vật', mode: 'vcnv', meta: [`${G.VCNV_COUNT} câu`, 'Hình ảnh và từ khóa'], fn: "startGame('vcnv')" },
+        { art: 'tang_toc', num: 'Phần 03', name: 'Tăng Tốc', mode: 'tang_toc', meta: [`${G.TANG_TOC_COUNT} câu`, 'Tối đa 40 điểm'], fn: "startGame('tang_toc')" },
+        { art: 've_dich', num: 'Phần 04', name: 'Về Đích', mode: 've_dich', meta: ['Gói 20 hoặc 30', 'Ngôi sao hy vọng'], fn: "openSourcePicker('ve_dich')" }],
       ddvq: [
-        { ic: 'flag', num: 'ĐĐVQ · Phần 01', name: 'Xuất Phát', mode: 'xuat_phat', meta: `${G.XUAT_PHAT_TIME} giây · ${G.XUAT_PHAT_COUNT} câu · +10 điểm mỗi câu`, fn: "startGame('xuat_phat')" },
-        { ic: 'crown', num: 'ĐĐVQ · Phần 02', name: 'Vinh Quang', meta: 'Đang được phát triển', lock: 1 }],
+        { art: 'xuat_phat', num: 'ĐĐVQ · Phần 01', name: 'Xuất Phát', mode: 'xuat_phat', meta: [`${G.XUAT_PHAT_TIME} giây`, `${G.XUAT_PHAT_COUNT} câu`, '+10 mỗi câu'], fn: "startGame('xuat_phat')" },
+        { art: 'vinh_quang', num: 'ĐĐVQ · Phần 02', name: 'Vinh Quang', meta: ['Đang được phát triển'], lock: 1 }],
     };
-    el.innerHTML = `<div class="page">
-      <div class="page-head rv"><div style="flex:1"><h1>Luyện tập</h1><p>Chọn cuộc thi và phần thi để bắt đầu. Sau mỗi ván, hệ thống ghi lại môn còn yếu để gợi ý lần luyện kế tiếp.</p></div>
+    el.innerHTML = `<div class="page practice">
+      <div class="page-head"><h1>Luyện tập</h1>
+        <div class="seg">${[['olympia', 'Đường lên đỉnh Olympia'], ['ddvq', 'Đường đến Vinh quang']].map(t => `<button class="${tab === t[0] ? 'on' : ''}" onclick="PORTAL.setTab('${t[0]}')">${t[1]}</button>`).join('')}</div></div>
+      <div class="bento ${tab}">${sets[tab].map(card).join('')}</div>
+      <div class="practice-bar">
+        <button class="pbtn p" onclick="startWeakPractice()">${IC('target')} Luyện môn còn yếu</button>
         <button class="pbtn" onclick="AUTH.openLeaderboard()">${IC('trophy')} Bảng xếp hạng</button>
-        <button class="pbtn p" onclick="startWeakPractice()">${IC('target')} Luyện môn còn yếu</button></div>
-      <div class="practice-top rv"><div class="seg">${[['olympia', 'Đường lên đỉnh Olympia'], ['ddvq', 'Đường đến Vinh quang']].map(t => `<button class="${tab === t[0] ? 'on' : ''}" onclick="PORTAL.setTab('${t[0]}')">${t[1]}</button>`).join('')}</div></div>
-      <div class="grid4" style="${(sets[tab].length < 3) ? 'grid-template-columns:repeat(auto-fill,minmax(260px,1fr))' : ''}">${sets[tab].map(card).join('')}</div>
-      <div class="glass intro-row"><div style="flex:1"><b>Màn giới thiệu trước phần thi</b><div class="nb-note">Bật để xem hiệu ứng mở đầu, tắt để vào thẳng câu hỏi.</div></div><button class="toggle ${on ? 'on' : ''}" id="intro-toggle-switch" onclick="toggleIntroSetting();this.classList.toggle('on')" aria-label="Bật tắt màn giới thiệu"></button></div>
+        <label class="intro-chip">Màn giới thiệu<button type="button" class="toggle ${on ? 'on' : ''}" id="intro-toggle-switch" onclick="toggleIntroSetting()" aria-label="Bật tắt màn giới thiệu"></button></label>
+      </div>
     </div>`;
     
     try { REPLAY.sync(false).then(ch => { if (ch && !el.classList.contains('hidden')) renderPractice(); }); } catch (e) {}

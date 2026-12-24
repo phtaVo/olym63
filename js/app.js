@@ -144,8 +144,32 @@ function showScreen(id) {
   if (id === 'home-screen') { try { PORTAL.renderPractice(); } catch (e) {} }
   try { PORTAL.onScreen(id); } catch (e) {}
   try { BGART.on(id); } catch (e) {}
+  if (id === 'home-screen' || id === 'portal-screen') leaveFullscreen();
   try { VOICE.onScreen(id); } catch (e) {}
 }
+// ---------- Toàn màn hình khi thi (iPhone không cho web làm việc này) ----------
+let _autoFullscreen = false;
+function goFullscreen() {
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req || document.fullscreenElement || document.webkitFullscreenElement) return;
+  try {
+    _autoFullscreen = true;
+    const p = req.call(el);
+    if (p && p.catch) p.catch(() => { _autoFullscreen = false; });
+  } catch (e) { _autoFullscreen = false; }
+}
+function leaveFullscreen() {
+  if (!_autoFullscreen) return;
+  _autoFullscreen = false;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (exit && (document.fullscreenElement || document.webkitFullscreenElement)) {
+    try { const p = exit.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
+}
+// hộp thoại xác nhận làm trình duyệt thoát toàn màn hình, nên ở lại thì vào lại
+function askLeave() { if (confirm('Thoát ván đang chơi?')) goHome(); else goFullscreen(); }
+
 function goHome() {
   STATE.runId++; clearAllTimers(); AUDIO.stopAll(); stopCountdownSound(); clearMedia();
   if (_introProgressTimer) { clearInterval(_introProgressTimer); _introProgressTimer = null; }
@@ -855,6 +879,7 @@ function confirmSourcePick() {
 // START GAME
 // ============================================================
 function startGame(mode, source) {
+  goFullscreen();   // phải gọi ngay trong lần bấm của người chơi
   STATE.runId++; clearAllTimers(); clearMedia();
   // Khởi Động / Về Đích: nhớ phạm vi + môn đã chọn (để "Chơi lại" dùng lại đúng lựa chọn)
   // Đề do AI tạo trong "Sổ nghiên cứu": không đụng tới STATE.source, không ghi nhật ký/xếp hạng

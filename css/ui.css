@@ -1049,3 +1049,79 @@ html[data-accent=rainbow] #bg-art[data-tone=hero]{background-size:300% 300%;anim
 @keyframes fb{50%{transform:translate(-22px,26px) rotate(-14deg) scale(1.18)}}
 @keyframes fc{50%{transform:translate(30px,10px) scale(.75) rotate(20deg)}}
 @media(max-width:640px){#bg-art .obj{width:calc(var(--s) * .6);height:calc(var(--s) * .6)}}
+
+/* ===================== Luyện tập: bố cục dạng ô lớn nhỏ ===================== */
+#home-screen .practice .page-head{justify-content:space-between;margin-bottom:18px;gap:16px}
+#home-screen .practice .page-head h1{font-size:clamp(30px,4vw,46px)}
+.bento{display:grid;gap:16px;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:minmax(230px,32vh) minmax(250px,34vh);grid-template-areas:"kd vc vc" "kd tt vd"}
+.bento.ddvq{grid-template-columns:1.6fr 1fr;grid-template-rows:minmax(380px,60vh);grid-template-areas:"xp vq"}
+.bt{position:relative;min-width:0;display:flex}
+.bt-khoi_dong{grid-area:kd}.bt-vcnv{grid-area:vc}.bt-tang_toc{grid-area:tt}.bt-ve_dich{grid-area:vd}.bt-xuat_phat{grid-area:xp}.bt-vinh_quang{grid-area:vq}
+.bento .mode-card{width:100%;min-height:0;border-radius:28px;color:#fff;border:1px solid rgba(255,255,255,.16);background:linear-gradient(150deg,color-mix(in srgb,var(--c2) 85%,#000),var(--c0));box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.bt-vcnv .mode-card{flex-direction:row-reverse;background:linear-gradient(120deg,var(--c0),color-mix(in srgb,var(--c2) 80%,#000))}
+.bt-tang_toc .mode-card{background:linear-gradient(160deg,color-mix(in srgb,var(--c2) 60%,#c2410c),var(--c0))}
+.bt-ve_dich .mode-card{background:linear-gradient(160deg,color-mix(in srgb,var(--c2) 55%,#7c3aed),var(--c0))}
+.bento .mode-art{flex:1;height:auto;min-height:0;background:none;padding:8px}
+.bento .mode-art::before,.bento .mode-art::after{display:none}
+.bento .mode-art .art-svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);transition:transform .45s cubic-bezier(.22,1.3,.36,1)}
+.bento .mode-card:hover .art-svg{transform:scale(1.07) rotate(-1.500deg)}
+.bento .mode-art .num{left:16px;right:auto;top:16px}
+.bento .mode-body{position:relative;padding:14px 76px 18px 20px;background:rgba(0,0,0,.24)}
+.bt-vcnv .mode-body{width:44%;flex:none;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 20px 62px;background:none}
+.bento .mode-card h3{padding:0;font-size:21px;line-height:1.2}
+.bento .bt-khoi_dong h3{font-size:clamp(28px,3vw,40px)}
+.bento .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.bento .chips span{padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.17);font-size:12px;font-weight:700}
+.bento .go{position:absolute;right:16px;bottom:18px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:var(--on-sun);transition:transform .25s}
+.bento .go svg{width:22px;height:22px}
+.bt-vcnv .go{right:auto;left:20px;bottom:14px;width:40px;height:40px}
+.bento .mode-card:hover .go{transform:scale(1.18)}
+/* công tắc "chơi lại" thu thành viên nhỏ ở góc ô */
+.bt .rp-row{position:absolute;top:12px;right:12px;z-index:2;padding:6px 10px;gap:7px;border-radius:99px;background:rgba(0,0,0,.45)!important;color:#fff;font-size:12px}
+.bt .rp-row.off{display:none}
+.bt .rp-t{flex-direction:row;gap:4px}.bt .rp-t{font-size:0}.bt .rp-t::before{content:'Chơi lại';font-size:12px}.bt .rp-t small{font-size:11.5px;opacity:.75}
+.practice-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.intro-chip{margin-left:auto;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 16px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+#bg-art[data-tone=hero]{--ink:.16}
+#bg-art[data-tone=hero] .orbit{display:none}
+@media(max-width:900px){
+  .bento{grid-template-columns:1fr 1fr;grid-template-rows:280px 230px 230px;grid-template-areas:"kd kd" "vc vc" "tt vd"}
+  .bento.ddvq{grid-template-columns:1fr;grid-template-rows:300px 240px;grid-template-areas:"xp" "vq"}
+}
+@media(max-width:640px){
+  .bento{gap:11px;grid-template-rows:260px 200px 220px}
+  .bento .mode-card{border-radius:22px}
+  .bt-tang_toc .mode-body,.bt-ve_dich .mode-body{padding:10px 12px 12px}
+  .bt-tang_toc .go,.bt-ve_dich .go,.bt-tang_toc .chips,.bt-ve_dich .chips{display:none}
+  .bt-vcnv .mode-body{width:48%;padding:14px 12px 56px}
+  .bt-tang_toc .rp-row,.bt-ve_dich .rp-row{top:8px;right:8px}
+  .bt-tang_toc .num,.bt-ve_dich .num{display:none}
+  .intro-chip{margin-left:0}
+}
+/* chuyển động trong tranh */
+.art-svg g,.art-svg path,.art-svg rect,.art-svg circle,.art-svg text{transform-box:fill-box;transform-origin:center}
+.a-float{animation:aFloat 3.2s ease-in-out infinite}.a-float2{animation:aFloat 4s -1.5s ease-in-out infinite}
+.a-tw{animation:aTw 2.4s ease-in-out infinite}
+.a-pulse{animation:aPulse 3s ease-in-out infinite}
+.a-bolt{animation:aBolt 2.2s ease-in-out infinite}
+.a-tile{animation:aTile 6s ease-in-out infinite}.a-tile.t2{animation-delay:-2s}.a-tile.t3{animation-delay:-4s}
+.a-hop{animation:aHop 2.4s ease-in-out infinite}
+.a-fly{animation:aFly 2.6s ease-in-out infinite}
+.a-flame{animation:aFlame .35s ease-in-out infinite alternate;transform-origin:top!important}
+.a-speed{animation:aSpeed .9s linear infinite}
+.a-wave{animation:aWave 2.8s ease-in-out infinite;transform-origin:left bottom!important}
+@keyframes aFloat{50%{translate:0 -9px}}
+@keyframes aTw{50%{scale:.55;opacity:.6}}
+@keyframes aPulse{50%{scale:1.14}}
+@keyframes aBolt{0%,70%,100%{scale:1}78%{scale:1.18}86%{scale:.95}}
+@keyframes aTile{0%,55%,100%{opacity:1}70%,85%{opacity:0}}
+@keyframes aHop{0%,30%,100%{translate:0}15%{translate:0 -10px}}
+@keyframes aFly{50%{translate:8px -8px}}
+@keyframes aFlame{to{scale:.75 1.3}}
+@keyframes aSpeed{from{translate:18px;opacity:0}40%{opacity:1}to{translate:-18px;opacity:0}}
+@keyframes aWave{50%{rotate:5deg}}
+.bt-vcnv .mode-art{overflow:visible}
+.bt-vcnv .mode-art .num{left:calc(-78.6% + 20px);z-index:2;white-space:nowrap}
+@media(max-width:640px){.bt-vcnv .mode-art .num{display:none}}
+.bt:has(.rp-row:not(.off)) .art-svg{top:44px!important;height:calc(100% - 50px)!important}
+@media(max-width:640px){.bt .rp-t small{display:none}.bt .rp-row{padding:5px 8px}}

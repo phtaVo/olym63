@@ -521,7 +521,7 @@ const SOLO = (function () {
         <div class="solo-player-list">${players || '<div class="solo-hint">Chưa có ai vào phòng.</div>'}</div>
       </div>
       ${isHost
-        ? `<button class="btn btn-primary" style="width:100%" onclick="SOLO.hostStartMatch()">Vào thi đấu (${room.players.filter(p=>p.connected).length}/${MAXP()})</button>`
+        ? `<button class="btn btn-primary" style="width:100%" onclick="goFullscreen();SOLO.hostStartMatch()">Vào thi đấu (${room.players.filter(p=>p.connected).length}/${MAXP()})</button>`
         : `<div class="solo-hint" style="text-align:center">Đang chờ chủ phòng bắt đầu...</div>`}
     `;
   }
@@ -533,7 +533,7 @@ const SOLO = (function () {
     const players = room.players.map(p => renderPlayerRow(p, room.readyUsernames.includes(p.username) ? 'ready' : '')).join('');
     return `
       <div class="solo-buzzer-wrap">
-        <button class="solo-buzzer-btn ${room.myReady ? 'claimed' : ''}" ${room.myReady ? 'disabled' : ''} onclick="SOLO.pressReady()">
+        <button class="solo-buzzer-btn ${room.myReady ? 'claimed' : ''}" ${room.myReady ? 'disabled' : ''} onclick="goFullscreen();SOLO.pressReady()">
           Bấm chuông<br>để bắt đầu thi
         </button>
         <div class="solo-hint">${readyCount}/${total} người chơi đã sẵn sàng</div>
@@ -628,7 +628,7 @@ const SOLO = (function () {
         <div class="solo-card-title">Kết quả chung cuộc</div>
         ${rows}
       </div>
-      <button class="btn btn-primary" style="width:100%" onclick="SOLO.playAgain()">Chơi ván mới</button>
+      <button class="btn btn-primary" style="width:100%" onclick="goFullscreen();SOLO.playAgain()">Chơi ván mới</button>
     `;
   }
 
