@@ -236,23 +236,22 @@ const AUTH = (function () {
       const rows = data.leaderboard || [];
       if (!listEl) return;
       if (!rows.length) {
-        listEl.innerHTML = `<div class="lb-empty">Chưa có ai chơi phần thi này cả — hãy là người đầu tiên! 🚀</div>`;
+        listEl.innerHTML = `<div class="lb-empty">Chưa có ai chơi phần thi này cả — hãy là người đầu tiên! </div>`;
         return;
       }
-      const medals = ['🥇', '🥈', '🥉'];
-      listEl.innerHTML = rows.map((r, i) => `
-        <div class="lb-row ${i < 3 ? 'lb-top' + (i + 1) : ''} ${currentUser && r.id === currentUser.id ? 'lb-me' : ''}">
-          <div class="lb-rank">${medals[i] || (i + 1)}</div>
+      const nameOf = r => esc(r.full_name || r.username);
+      const pod = i => { const r = rows[i]; if (!r) return '<div></div>'; return `<div class="pod p${i + 1}"><div class="face">${avatarHtml(r.avatar, r.username, i ? 68 : 88)}<span class="medal">${i + 1}</span></div><b>${nameOf(r)}</b><div class="block"><strong>${r.avg_score}</strong>điểm TB</div></div>`; };
+      const rest = rows.slice(3).map((r, i) => `
+        <div class="lb-row ${currentUser && r.id === currentUser.id ? 'lb-me' : ''}">
+          <div class="lb-rank">${i + 4}</div>
           ${avatarHtml(r.avatar, r.username, 42)}
           <div class="lb-info">
-            <div class="lb-name">${esc(r.full_name || r.username)}</div>
+            <div class="lb-name">${nameOf(r)}</div>
             <div class="lb-sub">${esc(r.school || '')}${r.class ? ' · ' + esc(r.class) : ''} · ${r.total_games} trận</div>
           </div>
-          <div class="lb-score">
-            <div class="lb-score-num">${r.avg_score}</div>
-            <div class="lb-score-label">điểm TB</div>
-          </div>
+          <div><div class="lb-score-num">${r.avg_score}</div><div class="lb-score-label">điểm TB</div></div>
         </div>`).join('');
+      listEl.innerHTML = `<div class="podium">${pod(1)}${pod(0)}${pod(2)}</div>${rest ? `<div class="lb-rows">${rest}</div>` : ''}`;
     } catch (e) {
       if (listEl) listEl.innerHTML = `<div class="lb-empty">Không tải được bảng xếp hạng: ${esc(e.message)}</div>`;
     }

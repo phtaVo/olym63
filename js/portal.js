@@ -87,15 +87,13 @@ const PORTAL = (() => {
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
   let io = null;
 
-  // ---------- giao diện: sáng/tối + màu nhấn ----------
+  // ---------- giao diện: sáng / tối ----------
   function applyLook() {
-    const b = document.body; b.removeAttribute('data-theme');
-    b.setAttribute('data-mode', ls.get('olym63_mode') || 'light');
-    b.setAttribute('data-acc', ls.get('olym63_acc2') || 'gold');
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = (ls.get('olym63_mode') === 'dark') ? '#0e1014' : '#f4f6fb';
+    const dark = ls.get('olym63_mode') === 'dark';
+    document.body.setAttribute('data-mode', dark ? 'dark' : 'light');
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#0b1511' : '#edf5ef';
   }
   function setMode(v) { ls.set('olym63_mode', v); applyLook(); renderNavRight(); }
-  function setAcc(v) { ls.set('olym63_acc2', v); applyLook(); closePop(); }
 
   // ---------- thanh điều hướng ----------
   function buildNav() {
@@ -107,26 +105,25 @@ const PORTAL = (() => {
       <div class="nav-right" id="nav-right"></div>
       <button class="nav-ico" id="nav-menu-btn" onclick="PORTAL.toggleMenu()" title="Menu">${IC('menu')}</button>`;
     document.body.insertBefore(n, document.body.firstChild);
-    document.addEventListener('click', e => { if (!e.target.closest('.pop,.nav-user,#nav-set')) closePop(); if (!e.target.closest('#nav-links,#nav-menu-btn')) $('nav-links').classList.remove('open'); });
+    const t = document.createElement('nav'); t.id = 'tabbar'; t.className = 'hidden'; t.setAttribute('aria-label', 'Điều hướng dưới cùng');
+    t.innerHTML = `<button data-id="portal-screen" onclick="PORTAL.go('portal-screen')">${IC('home')}Trang chủ</button><button onclick="AUTH.openLeaderboard()">${IC('trophy')}Xếp hạng</button><button class="mid" data-id="home-screen" onclick="PORTAL.go('home-screen')"><i>${IC('play')}</i>Luyện tập</button><button data-id="nb-screen" onclick="PORTAL.go('nb-screen')">${IC('notebook')}Nghiên cứu</button><button onclick="AUTH.openProfile()">${IC('user')}Tài khoản</button>`;
+    document.body.appendChild(t);
+    document.addEventListener('click', e => { if (!e.target.closest('.pop,.nav-user')) closePop(); if (!e.target.closest('#nav-links,#nav-menu-btn')) $('nav-links').classList.remove('open'); });
   }
   function userObj() { try { return AUTH.getCurrentUser(); } catch (e) { return null; } }
   function renderNavRight() {
     const el = $('nav-right'); if (!el) return; const u = userObj(); const dark = document.body.getAttribute('data-mode') === 'dark';
     el.innerHTML = `
-      <div style="position:relative"><button class="nav-ico" id="nav-set" onclick="PORTAL.togglePop('look')" title="Giao diện">${IC(dark ? 'moon' : 'sun')}</button><div id="pop-look"></div></div>
+      <button class="nav-ico" onclick="PORTAL.setMode('${dark ? 'light' : 'dark'}')" title="${dark ? 'Chế độ sáng' : 'Chế độ tối'}">${IC(dark ? 'sun' : 'moon')}</button>
       ${u && u.role === 'admin' ? `<button class="nav-ico" onclick="window.open('admin-content.html','_blank')" title="Duyệt cửa hàng và đăng tin tức">${IC('store')}</button><button class="nav-ico" onclick="AUTH.openAdmin()" title="Quản trị">${IC('shield')}</button>` : ''}
-      ${u ? `<div style="position:relative"><button class="nav-user" onclick="PORTAL.togglePop('user')"><span id="sidenav-avatar-slot"></span><span class="nm">${esc(u.full_name || u.username)}</span></button><div id="pop-user"></div></div>` : ''}`;
-    try { if (u) { const sl = $('sidenav-avatar-slot'); sl.innerHTML = AUTH.avatarHtml ? AUTH.avatarHtml(u.avatar, u.username, 32) : ''; } } catch (e) {}
+      ${u ? `<div style="position:relative"><button class="nav-user" onclick="PORTAL.togglePop('user')"><span class="nm"><b>Hi, ${esc(String(u.full_name || u.username).trim().split(/\s+/).pop())}</b><small>Chuỗi ${DASH.streak().cur} ngày</small></span><span id="sidenav-avatar-slot"></span></button><div id="pop-user"></div></div>` : ''}`;
+    try { if (u) { const sl = $('sidenav-avatar-slot'); sl.innerHTML = AUTH.avatarHtml ? AUTH.avatarHtml(u.avatar, u.username, 46) : ''; } } catch (e) {}
   }
   function togglePop(w) {
     const open = $('pop-' + w) && $('pop-' + w).firstChild; closePop(); if (open) return;
-    const host = $('pop-' + w); const dark = document.body.getAttribute('data-mode') === 'dark', acc = document.body.getAttribute('data-acc') || 'gold';
-    if (w === 'look') host.innerHTML = `<div class="pop"><div class="lbl">Chế độ</div>
-        <button onclick="PORTAL.setMode('light')">${IC('sun')} Sáng ${!dark ? IC('check') : ''}</button><button onclick="PORTAL.setMode('dark')">${IC('moon')} Tối ${dark ? IC('check') : ''}</button>
-        <div class="lbl">Màu nhấn</div><div class="sw">${[['gold', '#b8862b'], ['pink', '#ec8fb3'], ['blue', '#1a73e8'], ['red', '#d93025'], ['ink', '#202124']].map(c => `<i class="${acc === c[0] ? 'on' : ''}" style="background:${c[1]}" onclick="PORTAL.setAcc('${c[0]}')"></i>`).join('')}</div></div>`;
-    else host.innerHTML = `<div class="pop"><button onclick="PORTAL.closePop();AUTH.openProfile()">${IC('user')} Hồ sơ của tôi</button><button onclick="PORTAL.closePop();AUTH.openLeaderboard()">${IC('trophy')} Bảng xếp hạng</button><div class="sep"></div><button onclick="PORTAL.closePop();AUTH.confirmLogout()">${IC('logout')} Đăng xuất</button></div>`;
+    $('pop-' + w).innerHTML = `<div class="pop"><button onclick="PORTAL.closePop();AUTH.openProfile()">${IC('user')} Hồ sơ của tôi</button><button onclick="PORTAL.closePop();AUTH.openLeaderboard()">${IC('trophy')} Bảng xếp hạng</button><div class="sep"></div><button onclick="PORTAL.closePop();AUTH.confirmLogout()">${IC('logout')} Đăng xuất</button></div>`;
   }
-  function closePop() { ['look', 'user'].forEach(w => { const h = $('pop-' + w); if (h) h.innerHTML = ''; }); }
+  function closePop() { ['user'].forEach(w => { const h = $('pop-' + w); if (h) h.innerHTML = ''; }); }
   function toggleMenu() { $('nav-links').classList.toggle('open'); }
   function setActive(id) { document.querySelectorAll('#topnav .nav-link').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }
 
@@ -135,36 +132,16 @@ const PORTAL = (() => {
     buildNav();
     const logged = !!userObj() || !(typeof AUTH !== 'undefined' && AUTH.backendReady && AUTH.backendReady());
     $('topnav').classList.toggle('hidden', !(NAV_SCREENS.includes(id) && logged));
+    $('tabbar').classList.toggle('hidden', $('topnav').classList.contains('hidden'));
+    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
     setActive(id); $('nav-links').classList.remove('open'); closePop(); renderNavRight();
-    const el = $(id); if (el && el.classList.contains('pg')) { el.scrollTop = 0; observe(el); bindScroll(el); }
+    const el = $(id); if (el && el.classList.contains('pg')) el.scrollTop = 0;
   }
   function go(id) {
     const n = NAV.find(x => x.id === id); if (!n) return;
     try { if (typeof STATE !== 'undefined') { STATE.runId++; } } catch (e) {}
     n.go();
   }
-
-  // ---------- hiệu ứng ----------
-  function observe(root) {
-    if (io) io.disconnect();
-    io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root, threshold: .12, rootMargin: '0px 0px -6% 0px' });
-    root.querySelectorAll('.rv').forEach(x => { x.classList.remove('in'); io.observe(x); });
-  }
-  function bindScroll(el) {
-    if (el._sb) return; el._sb = true;
-    el.addEventListener('scroll', () => {
-      const y = el.scrollTop; const n = $('topnav'); if (n) n.classList.toggle('scrolled', y > 12);
-      el.querySelectorAll('[data-par]').forEach(b => { b.style.transform = `translate3d(0,${y * parseFloat(b.dataset.par)}px,0)`; });
-    }, { passive: true });
-  }
-  document.addEventListener('pointerdown', e => {
-    const t = e.target.closest('.pbtn,.btn,.nav-link,.nav-ico,.nb-chip,.nb-tool,.nb-acts button,.seg button,.pc,.nb-tabs button');
-    if (!t || t.disabled) return;
-    const r = t.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, s = document.createElement('span');
-    s.className = 'ripple'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
-    if (getComputedStyle(t).position === 'static') t.style.position = 'relative'; t.style.overflow = 'hidden';
-    t.appendChild(s); setTimeout(() => s.remove(), 520);
-  }, { passive: true });
 
   // ---------- tạo các màn hình trang ----------
   function ensureScreens() {
@@ -187,66 +164,26 @@ const PORTAL = (() => {
       { ic: 'tv', n: 'Ai là triệu phú', d: 'Chương trình truyền hình trả lời chuỗi câu hỏi trắc nghiệm có độ khó tăng dần để nhận giải thưởng.', st: ['gray', 'Sắp ra mắt'], q: 'Ai là triệu phú' },
       { ic: 'book', n: 'Vua Tiếng Việt', d: 'Chương trình truyền hình về ngôn ngữ và văn hóa tiếng Việt: chính tả, từ ngữ, thành ngữ, ngữ nghĩa.', st: ['gray', 'Sắp ra mắt'], q: 'Vua Tiếng Việt' }
     ];
-    const mods = [
-      { ic: 'target', n: 'Luyện tập', d: 'Các phần thi mô phỏng, chọn bộ câu hỏi theo môn, chế độ ưu tiên môn còn yếu.', id: 'home-screen', st: 'Đang dùng' },
-      { ic: 'notebook', n: 'Nghiên cứu', d: 'Sổ nghiên cứu có AI: tải tài liệu, hình ảnh, hỏi đáp, sơ đồ, flashcard, tạo đề.', id: 'nb-screen', st: 'Đang dùng' },
-      { ic: 'store', n: 'Cửa hàng bộ câu hỏi', d: 'Nơi chia sẻ miễn phí tài liệu và bộ câu hỏi (PDF, Word, Excel…) có nhãn bản quyền, được quản trị viên duyệt.', id: 'store-screen', st: 'Đang dùng' },
-      { ic: 'chart', n: 'Báo cáo', d: 'Theo dõi tiến bộ, môn mạnh yếu và lịch sử luyện tập của bạn.', id: 'report-screen', st: 'Sắp ra mắt' },
-      { ic: 'users', n: 'Cộng đồng', d: 'Trao đổi, hỏi đáp và thi đấu cùng các bạn.', id: 'community-screen', st: 'Sắp ra mắt' },
-      { ic: 'help', n: 'Hỗ trợ', d: 'Hướng dẫn sử dụng và câu hỏi thường gặp.', id: 'support-screen', st: 'Đang dùng' }
-    ];
-    $('portal-screen').innerHTML = `
-      <div class="blob" data-par=".18" style="width:520px;height:520px;left:-140px;top:60px;background:color-mix(in srgb,var(--accent) 30%,transparent)"></div>
-      <div class="blob" data-par=".30" style="width:420px;height:420px;right:-120px;top:240px;background:rgba(234,67,53,.18)"></div>
-      <div class="blob" data-par=".12" style="width:480px;height:480px;left:30%;top:900px;background:rgba(52,168,83,.16)"></div>
-      <div class="page">
-        <section class="hero hero-wrap">
-          ${DECO.scene(`<div class="hero-text">
-            <h1 class="rv" style="--d:.05s">Luyện tập thông minh.<br><em>Nghiên cứu sâu hơn.</em></h1>
-            <p class="lead rv" style="--d:.12s">${u ? 'Chào ' + esc(u.full_name || u.username) + '. ' : ''}Olym63 giúp học sinh luyện các phần thi quen thuộc của Đường lên đỉnh Olympia, tự nhận ra môn còn yếu, rồi đào sâu kiến thức bằng Sổ nghiên cứu có AI.</p>
-            <div class="cta rv" style="--d:.2s"><button class="pbtn p" onclick="PORTAL.go('home-screen')">Bắt đầu luyện tập ${IC('arrow')}</button><button class="pbtn" onclick="PORTAL.go('nb-screen')">Mở Sổ nghiên cứu</button></div>
-          </div>`)}
-        </section>
-
-        ${DECO.bookSection()}
-
+    $('portal-screen').innerHTML = `<div class="page">
+        ${DASH.home(u)}
         <section class="sec">
-          <div class="sec-head rv"><h2>Các cuộc thi tri thức trên truyền hình</h2><p>Liên kết nhanh tới thông tin mới nhất của từng chương trình. Các nút "Tin mới nhất" luôn mở kết quả tin tức hiện tại, nên không bị lỗi thời.</p></div>
-          <div class="grid4">${comp.map((c, i) => `
-            <div class="pc glass static rv ${c.st[0] === 'gray' ? 'soon' : ''}" style="--d:${i * .07}s">
+          <div class="sec-head"><h2>Cuộc thi tri thức trên truyền hình</h2></div>
+          <div class="grid4">${comp.map(c => `
+            <div class="pc glass static">
               <div class="ico">${IC(c.ic)}</div><span class="chip ${c.st[0]}" style="align-self:flex-start">${c.st[1]}</span>
               <h3>${c.n}</h3><p>${c.d}</p>
               <div class="row"><a class="lnk" href="${gnews(c.q)}" target="_blank" rel="noopener noreferrer">Tin mới nhất ${IC('external')}</a><a class="lnk" href="${wiki(c.q)}" target="_blank" rel="noopener noreferrer">Tìm hiểu ${IC('external')}</a>${c.site ? `<a class="lnk" href="${c.site}" target="_blank" rel="noopener noreferrer">Trang chính thức ${IC('external')}</a>` : ''}</div>
             </div>`).join('')}</div>
         </section>
-
-        ${DECO.skyline()}
-
         <section class="sec" id="home-news">
-          <div class="sec-head rv"><h2>Video kiến thức mới nhất</h2><p>Các video do quản trị viên chọn từ YouTube của chương trình. Bấm vào hình để xem ngay tại đây.</p></div>
+          <div class="sec-head"><h2>Video kiến thức mới nhất</h2></div>
           <div id="news-body"><div class="nb-note">Đang tải…</div></div>
         </section>
-
-        <section class="sec">
-          <div class="sec-head rv"><h2>Một nền tảng, nhiều công cụ</h2><p>Từ luyện tập hằng ngày đến nghiên cứu chuyên sâu. Mục nào chưa mở sẽ được đánh dấu "Sắp ra mắt".</p></div>
-          <div class="grid3">${mods.map((m, i) => `
-            <button class="pc glass rv" style="--d:${(i % 3) * .07}s" onclick="PORTAL.go('${m.id}')">
-              <div class="ico">${IC(m.ic)}</div><h3>${m.n}</h3><p>${m.d}</p>
-              <div class="row"><span class="chip ${m.st === 'Đang dùng' ? 'green' : 'gray'}">${m.st}</span></div></button>`).join('')}
-            <button class="pc glass rv" style="--d:.14s" onclick="AUTH.openProfile()"><div class="ico">${IC('user')}</div><h3>Hồ sơ</h3><p>Thông tin tài khoản, môn học cần luyện và tham gia nghiên cứu.</p><div class="row"><span class="chip green">Đang dùng</span></div></button>
-          </div>
-        </section>
-
-        <section class="sec">
-          <div class="sec-head rv"><h2>Vòng học khép kín</h2><p>Mỗi ván chơi là một dữ liệu học tập. Hệ thống dùng nó để gợi ý bước tiếp theo.</p></div>
-          <div class="flow">${[['Luyện tập', 'Chơi các phần thi mô phỏng với bộ câu hỏi theo môn.'], ['Ghi nhận', 'Mỗi câu trả lời được lưu để biết bạn mạnh, yếu ở môn nào.'], ['Ưu tiên môn yếu', 'Bật chế độ ưu tiên để câu hỏi tập trung vào môn còn yếu.'], ['Nghiên cứu sâu', 'Nạp ván vừa chơi hoặc tài liệu vào Sổ nghiên cứu, hỏi AI và tạo bài ôn.']].map((s, i) => `<div class="st glass rv" style="--d:${i * .08}s"><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('')}</div>
-        </section>
-        <footer class="foot glass rv">
+        <footer class="foot">
           <div><b>Olym63</b><br>Sản phẩm của nhóm học sinh trường THPT Chuyên Tiền Giang, phục vụ học tập và nghiên cứu khoa học kỹ thuật.</div>
           <div style="max-width:430px"><b>Về dữ liệu</b><br>Dữ liệu học tập chỉ được ghi vào nhật ký nghiên cứu khi bạn đã đồng ý tham gia. Tài liệu trong Sổ nghiên cứu lưu trong trình duyệt của bạn và được gửi cho AI để phân tích. AI có thể sai, hãy đối chiếu với nguồn gốc.</div>
         </footer>
       </div>`;
-    observe($('portal-screen')); bindScroll($('portal-screen')); if (typeof DECO !== 'undefined') DECO.init();
     loadNews();
   }
 
@@ -260,15 +197,14 @@ const PORTAL = (() => {
       const n = REPLAY.count(o.mode), on = REPLAY.isOn(o.mode);
       return `<label class="rp-row ${n ? '' : 'off'}" title="${n ? 'Chỉ lấy lại các câu bạn đã gặp ở phần này' : 'Chơi một ván trước để có câu luyện lại'}"><input type="checkbox" ${on ? 'checked' : ''} ${n ? '' : 'disabled'} onchange="REPLAY.set('${o.mode}', this.checked)"><span class="rp-sw"></span><span class="rp-t">Chơi lại câu đã luyện<small>${n ? n + ' câu' : 'chưa có câu nào'}</small></span></label>`;
     };
-    const card = (o, i) => `<div class="pcw">` + `<button class="pc glass mode-card rv ${o.lock ? 'locked' : ''}" style="--d:${i * .06}s" onclick="${o.lock ? `showComingSoon('${o.name}')` : o.fn}">
-        <div class="ico">${IC(o.ic)}</div><div class="num">${o.num}</div><h3>${o.name}</h3><div class="meta">${o.meta}</div>
-        ${o.lock ? '<span class="chip gray" style="position:absolute;right:18px;top:18px">Sắp ra mắt</span>' : `<span class="go">${IC('arrow')}</span>`}</button>${rpRow(o)}</div>`;
+    const card = (o, i) => `<div class="pcw"><button class="mode-card rv ${o.lock ? 'locked' : ''}" style="--d:${i * .05}s" onclick="${o.lock ? `showComingSoon('${o.name}')` : o.fn}">
+        <div class="mode-art">${IC(o.ic)}<span class="num">${o.lock ? 'Sắp ra mắt' : o.num}</span></div><h3>${o.name}</h3><div class="meta">${o.meta}</div></button>${rpRow(o)}</div>`;
     const sets = {
       olympia: [
-        { ic: 'bolt', num: 'Phần 01', deco: 'compass', name: 'Khởi Động', mode: 'khoi_dong', meta: `${G.KHOI_DONG_TIME} giây · ${G.KHOI_DONG_COUNT} câu · +10 điểm mỗi câu`, fn: "openSourcePicker('khoi_dong')" },
-        { ic: 'puzzle', num: 'Phần 02', deco: 'bust', name: 'Vượt Chướng Ngại Vật', mode: 'vcnv', meta: `${G.VCNV_COUNT} câu · hình ảnh và từ khóa`, fn: "startGame('vcnv')" },
-        { ic: 'play', num: 'Phần 03', deco: 'ship', name: 'Tăng Tốc', mode: 'tang_toc', meta: `${G.TANG_TOC_COUNT} câu · hình ảnh, video · tối đa 40 điểm`, fn: "startGame('tang_toc')" },
-        { ic: 'trophy', num: 'Phần 04', deco: 'lac', name: 'Về Đích', mode: 've_dich', meta: '3 câu · chọn gói 20 hoặc 30 điểm · Ngôi sao hy vọng', fn: "openSourcePicker('ve_dich')" }],
+        { ic: 'bolt', num: 'Phần 01', name: 'Khởi Động', mode: 'khoi_dong', meta: `${G.KHOI_DONG_TIME} giây · ${G.KHOI_DONG_COUNT} câu · +10 điểm mỗi câu`, fn: "openSourcePicker('khoi_dong')" },
+        { ic: 'puzzle', num: 'Phần 02', name: 'Vượt Chướng Ngại Vật', mode: 'vcnv', meta: `${G.VCNV_COUNT} câu · hình ảnh và từ khóa`, fn: "startGame('vcnv')" },
+        { ic: 'play', num: 'Phần 03', name: 'Tăng Tốc', mode: 'tang_toc', meta: `${G.TANG_TOC_COUNT} câu · hình ảnh, video · tối đa 40 điểm`, fn: "startGame('tang_toc')" },
+        { ic: 'trophy', num: 'Phần 04', name: 'Về Đích', mode: 've_dich', meta: '3 câu · chọn gói 20 hoặc 30 điểm · Ngôi sao hy vọng', fn: "openSourcePicker('ve_dich')" }],
       ddvq: [
         { ic: 'flag', num: 'ĐĐVQ · Phần 01', name: 'Xuất Phát', mode: 'xuat_phat', meta: `${G.XUAT_PHAT_TIME} giây · ${G.XUAT_PHAT_COUNT} câu · +10 điểm mỗi câu`, fn: "startGame('xuat_phat')" },
         { ic: 'crown', num: 'ĐĐVQ · Phần 02', name: 'Vinh Quang', meta: 'Đang được phát triển', lock: 1 }],
@@ -279,9 +215,9 @@ const PORTAL = (() => {
         <button class="pbtn p" onclick="startWeakPractice()">${IC('target')} Luyện môn còn yếu</button></div>
       <div class="practice-top rv"><div class="seg">${[['olympia', 'Đường lên đỉnh Olympia'], ['ddvq', 'Đường đến Vinh quang']].map(t => `<button class="${tab === t[0] ? 'on' : ''}" onclick="PORTAL.setTab('${t[0]}')">${t[1]}</button>`).join('')}</div></div>
       <div class="grid4" style="${(sets[tab].length < 3) ? 'grid-template-columns:repeat(auto-fill,minmax(260px,1fr))' : ''}">${sets[tab].map(card).join('')}</div>
-      <div class="glass rv" style="margin-top:22px;padding:18px 22px;display:flex;align-items:center;gap:14px"><div style="flex:1"><b>Màn giới thiệu trước phần thi</b><div class="nb-note">Bật để xem hiệu ứng mở đầu, tắt để vào thẳng câu hỏi.</div></div><button class="toggle ${on ? 'on' : ''}" id="intro-toggle-switch" onclick="toggleIntroSetting();this.classList.toggle('on')" aria-label="Bật tắt màn giới thiệu"></button></div>
+      <div class="glass intro-row"><div style="flex:1"><b>Màn giới thiệu trước phần thi</b><div class="nb-note">Bật để xem hiệu ứng mở đầu, tắt để vào thẳng câu hỏi.</div></div><button class="toggle ${on ? 'on' : ''}" id="intro-toggle-switch" onclick="toggleIntroSetting();this.classList.toggle('on')" aria-label="Bật tắt màn giới thiệu"></button></div>
     </div>`;
-    observe(el); bindScroll(el);
+    
     try { REPLAY.sync(false).then(ch => { if (ch && !el.classList.contains('hidden')) renderPractice(); }); } catch (e) {}
   }
   function setTab(t) { tab = t; renderPractice(); }
@@ -321,7 +257,7 @@ const PORTAL = (() => {
         <div class="seg">${[['all', 'Tất cả'], ['pdf', 'PDF'], ['word', 'Word'], ['excel', 'Excel'], ['slide', 'Trình chiếu'], ['other', 'Khác']].map(k => `<button class="${shop.kind === k[0] ? 'on' : ''}" onclick="PORTAL.shopKind('${k[0]}')">${k[1]}</button>`).join('')}</div></div>
       <div id="shop-body"><div class="nb-note">Đang tải…</div></div>
       <div class="glass rv" style="margin-top:26px;padding:18px 22px;font-size:14px;line-height:1.6;color:var(--text-muted)"><b style="color:var(--text)">Lưu ý bản quyền.</b> Chỉ đăng tài liệu do chính bạn soạn, tài liệu được phép chia sẻ (của nhà trường, giấy phép mở) hoặc nguồn đã ghi rõ. Tài liệu vi phạm bản quyền sẽ bị gỡ. Hiện tại cửa hàng chia sẻ miễn phí bằng liên kết (Google Drive, OneDrive…); chức năng mua bán sẽ được bổ sung sau.</div></div>`;
-    observe($(id)); bindScroll($(id)); await shopLoad();
+     await shopLoad();
   }
   async function shopLoad() {
     try { const r = await AUTH.apiFetch('/store'); shop.items = r.items || []; } catch (e) { shop.items = []; const b = $('shop-body'); if (b) b.innerHTML = `<div class="glass empty" style="padding:26px"><p>${esc(e.message)}</p></div>`; return; }
@@ -347,7 +283,7 @@ const PORTAL = (() => {
       <div class="full"><label class="nb-note">Nhãn bản quyền *</label><select id="sh-r">${Object.entries(RIGHTS).map(k => `<option value="${k[0]}">${k[1]}</option>`).join('')}</select></div>
       <div class="full"><label class="nb-note">Mô tả ngắn</label><textarea id="sh-d" maxlength="600" placeholder="Nội dung, phạm vi, cách dùng…"></textarea></div></div>
       <label class="nb-note" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0 12px"><input type="checkbox" id="sh-a" style="width:auto;margin-top:3px;accent-color:var(--accent)"> Tôi xác nhận có quyền chia sẻ tài liệu này và nhãn bản quyền ở trên là đúng.</label>
-      <div id="sh-e" class="nb-note" style="color:#d93025"></div>
+      <div id="sh-e" class="nb-note" style="color:var(--red)"></div>
       <div style="text-align:right"><button class="pbtn" onclick="document.getElementById('shop-ov').remove()">Hủy</button> <button class="pbtn p" onclick="PORTAL.shopSend()">Gửi để duyệt</button></div>`);
   }
   async function shopSend() {
@@ -369,8 +305,6 @@ const PORTAL = (() => {
   const PAGES = {
     store: { ic: 'store', t: 'Cửa hàng bộ câu hỏi', lead: 'Nơi học sinh chia sẻ tài liệu và bộ câu hỏi: PDF, Word, Excel và các định dạng khác, kèm nhãn bản quyền của trường.',
       feats: ['Tìm kiếm theo môn, cấp lớp, định dạng', 'Nhãn bản quyền cho từng tài liệu (tác giả, trường, giấy phép)', 'Đánh giá và báo cáo tài liệu không phù hợp', 'Đưa tài liệu thẳng vào Sổ nghiên cứu'] },
-    report: { ic: 'chart', t: 'Báo cáo', lead: 'Báo cáo cá nhân về quá trình học: môn mạnh yếu, tiến bộ theo thời gian và gợi ý ôn tập.',
-      feats: ['Biểu đồ tiến bộ theo tuần', 'Bản đồ môn mạnh – yếu', 'Lịch sử các ván và sổ nghiên cứu', 'Xuất báo cáo để nộp cho giáo viên'], btn: ['Xem môn cần luyện trong Hồ sơ', 'AUTH.openProfile()'] },
     community: { ic: 'users', t: 'Cộng đồng', lead: 'Không gian trao đổi, hỏi đáp và thi đấu cùng các bạn học sinh.',
       feats: ['Diễn đàn hỏi đáp theo môn', 'Thi đấu nhóm theo thời gian thực', 'Nhóm học theo lớp, theo trường', 'Bảng vinh danh'], btn: ['Xem bảng xếp hạng', 'AUTH.openLeaderboard()'] }
   };
@@ -378,12 +312,16 @@ const PORTAL = (() => {
     const id = k + '-screen'; showScreen(id);
     if (k === 'support') return support();
     if (k === 'store') return storePage();
+    if (k === 'report') {
+      $(id).innerHTML = `<div class="page"><div class="page-head"><div style="flex:1"><h1>Báo cáo</h1><p>Thống kê các ván bạn đã chơi trên thiết bị này.</p></div><button class="pbtn" onclick="AUTH.openProfile()">Môn cần luyện</button></div><section class="card">${DASH.statsCard()}</section></div>`;
+      return;
+    }
     const p = PAGES[k];
     $(id).innerHTML = `<div class="page"><div class="page-head rv"><div style="flex:1"><h1>${p.t}</h1><p>${p.lead}</p></div><span class="chip gray">Sắp ra mắt</span></div>
       ${k === 'store' ? `<div class="practice-top rv"><div class="search">${IC('search')}<input placeholder="Tìm tài liệu, bộ câu hỏi…" disabled></div><div class="seg">${['Tất cả', 'PDF', 'Word', 'Excel', 'Bộ câu hỏi'].map((x, i) => `<button class="${i ? '' : 'on'}" disabled>${x}</button>`).join('')}</div></div>` : ''}
       <div class="glass rv empty"><div class="ico">${IC(p.ic)}</div><h3>Đang được xây dựng</h3><p>Chức năng này đã có chỗ sẵn trong hệ thống và sẽ được mở khi hoàn thiện.</p>${p.btn ? `<button class="pbtn p" onclick="${p.btn[1]}">${p.btn[0]}</button>` : ''}</div>
       <div class="sec" style="margin-top:46px"><div class="sec-head rv"><h2 style="font-size:24px">Dự kiến sẽ có</h2></div><div class="grid2">${p.feats.map((f, i) => `<div class="pc glass static rv soon" style="--d:${i * .06}s;flex-direction:row;align-items:center;gap:14px"><div class="ico" style="margin:0">${IC('check')}</div><p style="font-size:15px;color:var(--text)">${f}</p></div>`).join('')}</div></div></div>`;
-    observe($(id)); bindScroll($(id));
+    
   }
   function support() {
     const faq = [
@@ -397,10 +335,10 @@ const PORTAL = (() => {
     $('support-screen').innerHTML = `<div class="page"><div class="page-head rv"><div style="flex:1"><h1>Hỗ trợ</h1><p>Hướng dẫn nhanh và các câu hỏi thường gặp.</p></div></div>
       <div class="faq">${faq.map((f, i) => `<details class="rv" style="--d:${i * .04}s"><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div>
       <div class="glass rv empty" style="margin-top:30px"><div class="ico">${IC('message')}</div><h3>Gửi phản hồi</h3><p>Biểu mẫu gửi phản hồi sẽ sớm có ở đây. Hiện tại, hãy liên hệ quản trị viên hoặc giáo viên phụ trách.</p></div></div>`;
-    observe($('support-screen')); bindScroll($('support-screen'));
+    
   }
 
   function init() { applyLook(); ensureScreens(); buildNav(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  return { newsFilter: k => { newsFilter = k; drawNews(); }, playVid, shopAdd, shopSend, shopMine, shopFind, shopKind, go, home, practice, renderPractice, setTab, page, onScreen, togglePop, closePop, setMode, setAcc, toggleMenu, observe, bindScroll, renderNavRight, ensureScreens };
+  return { newsFilter: k => { newsFilter = k; drawNews(); }, playVid, shopAdd, shopSend, shopMine, shopFind, shopKind, go, home, practice, renderPractice, setTab, page, onScreen, togglePop, closePop, setMode, toggleMenu, renderNavRight, ensureScreens };
 })();

@@ -71,16 +71,6 @@ document.addEventListener('click', function u() {
 // ============================================================
 // THEME
 // ============================================================
-const THEMES = ['navy','red','green','blue','gold','purple'];
-const THEME_LABELS = { navy:'Olympia', red:'Đỏ', green:'Xanh lá', blue:'Xanh dương', gold:'Vàng', purple:'Tím' };
-let currentThemeIdx = 0;
-function cycleTheme() {
-  currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
-  const t = THEMES[currentThemeIdx];
-  document.body.setAttribute('data-theme', t);
-  showToast('' + THEME_LABELS[t]);
-}
-
 // ============================================================
 // INTRO ON/OFF SETTING
 // ============================================================
@@ -188,7 +178,15 @@ const INTRO_CONFIG = {
 const MODE_LABELS = { khoi_dong: 'Khởi Động', xuat_phat: 'Xuất Phát', vcnv: 'Vượt Chướng Ngại Vật', tang_toc: 'Tăng Tốc', ve_dich: 'Về Đích' };
 function modeLabel(m) { return MODE_LABELS[m] || m; }
 
+const INTRO_FACTS = [
+  'Văn Miếu được lập năm 1070 dưới triều Lý Thánh Tông.',
+  'Tháp Eiffel được hoàn thành năm 1889 tại Paris, dựng cho Triển lãm Thế giới.',
+  'Big Ben thật ra là tên của chiếc chuông lớn, tháp đồng hồ có tên là Tháp Elizabeth.',
+  'Đấu trường Colosseum ở Rome được khánh thành năm 80 sau Công nguyên.',
+  'Cột cờ Hà Nội được xây năm 1812 dưới triều Gia Long.'
+];
 function showIntroScreen(mode, audioEl, onDone) {
+  document.getElementById('intro-fact-text').textContent = INTRO_FACTS[Math.floor(Math.random() * INTRO_FACTS.length)];
   const cfg = INTRO_CONFIG[mode] || { title: mode, subtitle: '' };
   document.getElementById('intro-title').textContent    = cfg.title;
   document.getElementById('intro-subtitle').textContent = cfg.subtitle;
@@ -754,8 +752,8 @@ function openSourcePicker(mode) {
 }
 
 const SUBJECT_ICONS = {
-  'Art/Sports': '🎨', 'Biology': '🧬', 'Chemistry': '⚗️', 'English': '🔤', 'General/Social': '🌏',
-  'Geography': '🗺️', 'History': '🏛️', 'Literature': '📖', 'Logic/IQ': '🧠', 'Math': '📐', 'Physics': '⚛️'
+  'Art/Sports': 'AS', 'Biology': 'Bi', 'Chemistry': 'Ch', 'English': 'En', 'General/Social': 'GS',
+  'Geography': 'Ge', 'History': 'Hi', 'Literature': 'Li', 'Logic/IQ': 'IQ', 'Math': 'Ma', 'Physics': 'Ph'
 };
 const SCOPE_HINTS = { ALL: 'Tuần + Tháng + Quý', W: 'Đề theo tuần', M: 'Đề theo tháng', Q: 'Đề theo quý' };
 
@@ -1498,6 +1496,7 @@ function updateTimerUI(current, total) {
   const fill    = document.getElementById('timeline-fill');
   display.textContent = current;
   fill.style.width = `${Math.max(0, (current / total) * 100)}%`;
+  display.parentNode.style.setProperty('--p', Math.max(0, Math.min(1, current / total)));
   display.className = 'game-timer-display';
   if (current <= 10) display.classList.add('danger');
   else if (current <= 20) display.classList.add('warning');
@@ -1641,7 +1640,7 @@ function showResults() {
     }
     STATE.score = newScore;
     // Thống kê hồ sơ: mỗi lượt chỉ ghi nhận 1 lần
-    if (!STATE.custom && STATE._statsRun !== STATE.runId) { STATE._statsRun = STATE.runId; try { NB.saveRound(STATE.mode, STATE.answers, STATE.questions); } catch (e) {} try { STATS.recordRound(STATE.mode, STATE.answers); } catch (e) {} try { RESLOG.recordRound(STATE.mode, STATE.answers); } catch (e) {} try { REPLAY.record(STATE.mode, STATE.answers); } catch (e) {} if (STATE.mode === 'khoi_dong' || STATE.mode === 've_dich') { try { ADAPT.update(STATE.answers, STATE.questions); } catch (e) {} } }
+    if (!STATE.custom && STATE._statsRun !== STATE.runId) { STATE._statsRun = STATE.runId; try { NB.saveRound(STATE.mode, STATE.answers, STATE.questions); } catch (e) {} try { STATS.recordRound(STATE.mode, STATE.answers); } catch (e) {} try { DASH.record(STATE.mode, STATE.answers, STATE.score); } catch (e) {} try { RESLOG.recordRound(STATE.mode, STATE.answers); } catch (e) {} try { REPLAY.record(STATE.mode, STATE.answers); } catch (e) {} if (STATE.mode === 'khoi_dong' || STATE.mode === 've_dich') { try { ADAPT.update(STATE.answers, STATE.questions); } catch (e) {} } }
     // Xuất Phát (ĐĐVQ) chưa có bảng xếp hạng trên Worker nên chưa gửi điểm
     if (!STATE.custom && STATE.mode !== 'xuat_phat' && typeof AUTH !== 'undefined' && typeof AUTH.submitScore === 'function') AUTH.submitScore(STATE.mode, STATE.score);
     displayResults();
@@ -1653,28 +1652,32 @@ function displayResults() {
   const wrong   = STATE.answers.filter(a => a.correct === false && a.userAnswer && a.userAnswer !== '').length;
 
   const screen = document.getElementById('result-screen');
-  screen.innerHTML = `
-    <div class="result-score-header">
-      <div class="result-stats-row">
-        <div class="result-stat result-stat-score"><span class="result-stat-num gold">${STATE.score}</span><span class="result-stat-label">Điểm số</span></div>
-        <div class="result-stat"><span class="result-stat-num green">${correct}</span><span class="result-stat-label">Câu đúng</span></div>
-        <div class="result-stat"><span class="result-stat-num red">${wrong}</span><span class="result-stat-label">Câu sai</span></div>
-        <div class="result-stat"><span class="result-stat-num muted">${STATE.answers.length}</span><span class="result-stat-label">Tổng câu</span></div>
+  screen.innerHTML = `<div class="result-wrap">
+    <div class="result-top">
+      <div class="score-hero">
+        <div class="mode-name">${escapeHTML(modeLabel(STATE.mode))}</div>
+        <div class="big">${STATE.score}<small>điểm</small></div>
+        <div class="result-pills"><span class="y">${correct} câu đúng</span><span>${wrong} câu sai</span><span>${STATE.answers.length} câu</span></div>
+      </div>
+      <div class="card next-card">
+        <b style="color:var(--accent)">Lượt tiếp theo</b>
+        <p>Xem lại đáp án bên dưới. Bấm ⚑ nếu muốn AI chấm lại một câu.</p>
+        <div class="result-actions">
+          <button class="btn btn-primary" onclick="restartGame()">▶ Chơi lượt mới</button>
+          <button class="btn" onclick="goHome()">Về luyện tập</button>
+          <button class="btn btn-research" onclick="openResearch()">Nghiên cứu nhanh</button>
+          ${STATE.custom ? `<button class="btn" onclick="NB.back('${STATE.custom.fromNb || ''}')">Về sổ nghiên cứu</button>` : `<button class="btn" onclick="NB.fromRound()">Mở trong Sổ nghiên cứu</button>`}
+        </div>
       </div>
     </div>
-    <div class="result-table-wrap">
+    <div class="card review">
+      <div class="review-head"><h2>Xem lại câu hỏi</h2><div class="legend"><span><i></i>Đúng</span><span><i class="no"></i>Sai</span></div></div>
       <table class="ans-table">
-        <thead><tr><th style="text-align:left;">Câu hỏi</th><th>Người chơi</th><th style="text-align:left;">Đáp án</th><th></th></tr></thead>
+        <thead><tr><th>#</th><th>Câu hỏi</th><th>Bạn trả lời</th><th>Đáp án</th><th></th></tr></thead>
         <tbody id="ans-tbody"></tbody>
       </table>
     </div>
-    <div class="result-actions">
-      <button class="btn btn-primary" onclick="restartGame()">Chơi lại</button>
-      <button class="btn btn-outline" onclick="goHome()">Trang chủ</button>
-      <button class="btn btn-research" onclick="openResearch()">Nghiên cứu nhanh</button>
-      ${STATE.custom ? `<button class="btn btn-outline" onclick="NB.back('${STATE.custom.fromNb || ''}')">Về sổ nghiên cứu</button>` : `<button class="btn btn-outline" onclick="NB.fromRound()">Mở trong Sổ nghiên cứu</button>`}
-    </div>
-  `;
+  </div>`;
 
   const tbody = document.getElementById('ans-tbody');
   STATE.answers.forEach((a, i) => {
@@ -1692,19 +1695,20 @@ function displayResults() {
     }
     let explanationHtml = '';
     if (!isCorrect && !isSkipped && a.explanation) {
-      explanationHtml = `<div style="font-size:11px;color:#999;margin-top:3px;">${escapeHTML(a.explanation)}</div>`;
+      explanationHtml = `<div class="explain">${escapeHTML(a.explanation)}</div>`;
     }
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td class="td-question"><span class="q-num">${i+1}.</span>${escapeHTML(a.question)}${ptsHtml}</td>
+      <td class="td-num"><span class="q-num">${i+1}</span></td>
+      <td class="td-question">${escapeHTML(a.question)}${ptsHtml}</td>
       <td class="td-player"><span class="player-chip ${chipClass}">${chipText}</span></td>
       <td class="td-answer">${escapeHTML(a.correctAnswer)}${explanationHtml}</td>
       <td class="td-actions">
-        <button class="action-icon heart" disabled style="opacity:0.3;">♥</button>
         <button class="action-icon flag" data-q="${encodeURIComponent(a.question)}" data-a="${encodeURIComponent(a.userAnswer)}">⚑</button>
       </td>
     `;
+    if (isCorrect) tr.className = 'ok';
     tbody.appendChild(tr);
   });
 
@@ -1715,6 +1719,7 @@ function displayResults() {
   });
 
   showScreen('result-screen');
+  screen.scrollTop = 0;
 }
 
 function restartGame() { startGame(STATE.mode, STATE.custom || STATE.source); }

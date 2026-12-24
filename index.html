@@ -10,7 +10,7 @@
 
 <!-- ==================== PWA / Add to Home Screen ==================== -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#f4f6fb">
+<meta name="theme-color" content="#edf5ef">
 
 <!-- iOS Safari: cho phép chạy ở chế độ standalone khi thêm vào Màn hình chính -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,24 +18,16 @@
 <meta name="apple-mobile-web-app-title" content="Olym63">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=16">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap">
-<link rel="stylesheet" href="css/portal.css?v=11">
-<link rel="stylesheet" href="css/deco.css?v=15">
-<link rel="stylesheet" href="css/vault.css?v=1">
-<style id="olym-hit-fix">.screen.hidden,.screen.hidden *{pointer-events:none!important}.screen.hidden *{visibility:hidden!important}</style>
-<link rel="stylesheet" href="css/minimal.css?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="css/ui.css?v=1">
 </head>
-<body data-mode="light" data-acc="gold">
+<body data-mode="light">
 
 
 <!-- ==================== LOGIN ==================== -->
 <div id="login-screen" class="screen hidden">
-  <div class="login-deco" aria-hidden="true"><img src="assets/deco/khuevan-s.webp?v=3" style="right:3%;bottom:0;height:34%" loading="lazy"><img src="assets/deco/compass-s.webp?v=3" style="left:9%;top:9%;height:15%" loading="lazy"></div>
   <div class="login-card">
     <img class="login-logo" src="assets/logo.png?v=2" alt="Olym63" onerror="this.style.display='none'">
     <div class="login-title">Olym63</div>
@@ -59,96 +51,45 @@
 
 <!-- ==================== INTRO ==================== -->
 <div id="intro-screen" class="screen hidden">
-  <div class="intro-content">
-    <div class="intro-wreaths">
-      <svg class="intro-wreath-svg left" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="60" cy="60" rx="42" ry="42" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
-        <ellipse cx="18" cy="60" rx="10" ry="5" fill="rgba(255,255,255,0.7)" transform="rotate(-30 18 60)"/>
-        <ellipse cx="22" cy="42" rx="10" ry="5" fill="rgba(255,255,255,0.65)" transform="rotate(-55 22 42)"/>
-        <ellipse cx="33" cy="27" rx="10" ry="5" fill="rgba(255,255,255,0.6)" transform="rotate(-75 33 27)"/>
-        <ellipse cx="48" cy="18" rx="10" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-90 48 18)"/>
-        <ellipse cx="22" cy="78" rx="10" ry="5" fill="rgba(255,255,255,0.65)" transform="rotate(-10 22 78)"/>
-        <ellipse cx="33" cy="93" rx="10" ry="5" fill="rgba(255,255,255,0.6)" transform="rotate(10 33 93)"/>
-        <ellipse cx="48" cy="103" rx="10" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(25 48 103)"/>
-        <ellipse cx="102" cy="60" rx="10" ry="5" fill="rgba(255,255,255,0.7)" transform="rotate(30 102 60)"/>
-        <ellipse cx="98" cy="42" rx="10" ry="5" fill="rgba(255,255,255,0.65)" transform="rotate(55 98 42)"/>
-        <ellipse cx="87" cy="27" rx="10" ry="5" fill="rgba(255,255,255,0.6)" transform="rotate(75 87 27)"/>
-        <ellipse cx="72" cy="18" rx="10" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(90 72 18)"/>
-        <ellipse cx="98" cy="78" rx="10" ry="5" fill="rgba(255,255,255,0.65)" transform="rotate(10 98 78)"/>
-        <ellipse cx="87" cy="93" rx="10" ry="5" fill="rgba(255,255,255,0.6)" transform="rotate(-10 87 93)"/>
-        <ellipse cx="72" cy="103" rx="10" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-25 72 103)"/>
-        <polygon points="60,34 63,44 74,44 65,51 68,61 60,55 52,61 55,51 46,44 57,44" fill="#FFE066" opacity="0.9"/>
-      </svg>
-
-      <div class="intro-center">
-        <div class="intro-eyebrow">Đường Lên Đỉnh Olympia</div>
-        <div class="intro-title" id="intro-title">Khởi Động</div>
-        <div class="intro-divider">
-          <div class="intro-divider-line"></div>
-          <div class="intro-divider-diamonds">
-            <div class="intro-diamond"></div>
-            <div class="intro-diamond gold"></div>
-            <div class="intro-diamond"></div>
-          </div>
-          <div class="intro-divider-line"></div>
-        </div>
-        <div class="intro-subtitle" id="intro-subtitle">Phần Thi Khởi Động</div>
-      </div>
-
-      <svg class="intro-wreath-svg right" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="transform:scaleX(-1);">
-        <ellipse cx="60" cy="60" rx="42" ry="42" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
-        <ellipse cx="18" cy="60" rx="10" ry="5" fill="rgba(255,255,255,0.7)" transform="rotate(-30 18 60)"/>
-        <ellipse cx="22" cy="42" rx="10" ry="5" fill="rgba(255,255,255,0.65)" transform="rotate(-55 22 42)"/>
-        <ellipse cx="33" cy="27" rx="10" ry="5" fill="rgba(255,255,255,0.6)" transform="rotate(-75 33 27)"/>
-        <ellipse cx="48" cy="18" rx="10" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-90 48 18)"/>
-        <ellipse cx="22" cy="78" rx="10" ry="5" fill="rgba(255,255,255,0.65)" transform="rotate(-10 22 78)"/>
-        <ellipse cx="33" cy="93" rx="10" ry="5" fill="rgba(255,255,255,0.6)" transform="rotate(10 33 93)"/>
-        <ellipse cx="48" cy="103" rx="10" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(25 48 103)"/>
-        <ellipse cx="102" cy="60" rx="10" ry="5" fill="rgba(255,255,255,0.7)" transform="rotate(30 102 60)"/>
-        <ellipse cx="98" cy="42" rx="10" ry="5" fill="rgba(255,255,255,0.65)" transform="rotate(55 98 42)"/>
-        <ellipse cx="87" cy="27" rx="10" ry="5" fill="rgba(255,255,255,0.6)" transform="rotate(75 87 27)"/>
-        <ellipse cx="72" cy="18" rx="10" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(90 72 18)"/>
-        <ellipse cx="98" cy="78" rx="10" ry="5" fill="rgba(255,255,255,0.65)" transform="rotate(10 98 78)"/>
-        <ellipse cx="87" cy="93" rx="10" ry="5" fill="rgba(255,255,255,0.6)" transform="rotate(-10 87 93)"/>
-        <ellipse cx="72" cy="103" rx="10" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-25 72 103)"/>
-        <polygon points="60,34 63,44 74,44 65,51 68,61 60,55 52,61 55,51 46,44 57,44" fill="#FFE066" opacity="0.9"/>
-      </svg>
-    </div>
-  </div>
-  <div class="intro-progress-wrap">
-    <div class="intro-progress-fill" id="intro-progress-fill" style="width:0%"></div>
-  </div>
+  <div class="intro-ready">Hãy chuẩn bị</div>
+  <div class="intro-ring" aria-hidden="true"></div>
+  <div><div class="intro-title" id="intro-title">Khởi Động</div><div class="intro-subtitle" id="intro-subtitle">Phần Thi Khởi Động</div></div>
+  <div class="intro-fact"><b>Bạn có biết?</b><span id="intro-fact-text"></span></div>
+  <div class="intro-progress-wrap"><div class="intro-progress-fill" id="intro-progress-fill" style="width:0%"></div></div>
 </div>
 
 <!-- ==================== GAME SCREEN ==================== -->
 <div id="game-screen" class="screen hidden">
-  <div class="timeline-bar"><div class="timeline-fill" id="timeline-fill"></div></div>
   <div class="game-header">
+    <button class="round-btn" onclick="if(confirm('Thoát ván đang chơi?'))goHome()" aria-label="Thoát ván"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     <div class="game-mode-label" id="mode-label">Khởi Động</div>
-    <div class="game-timer-display" id="timer-display">70</div>
-    <div class="game-q-counter" id="q-counter">Câu 1/12</div>
+    <div class="head-gap"></div>
   </div>
   <div class="game-body">
-    <div class="score-panel">
-      <div class="score-label">Điểm</div>
-      <div class="score-number" id="score-display">0</div>
-      <div class="score-unit">điểm</div>
-      <button class="star-hope-btn" id="star-hope-btn" onclick="toggleStarHope()" style="display:none;">
-        <span class="star-hope-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></span>Ngôi sao<br>hy vọng
-      </button>
-    </div>
-    <div class="question-area">
-      <div class="question-meta" id="question-meta"></div>
-      <div class="media-area hidden" id="media-area"></div>
-      <div class="question-box">
-        <div class="question-text" id="question-text">Đang tải câu hỏi...</div>
+    <div class="timer-ring"><div class="game-timer-display" id="timer-display">70</div></div>
+    <div class="q-card">
+      <div class="q-stats">
+        <div class="score-panel">
+          <div class="score-label">Điểm</div>
+          <div class="score-number" id="score-display">0</div>
+          <button class="star-hope-btn" id="star-hope-btn" onclick="toggleStarHope()" style="display:none;">Ngôi sao hy vọng</button>
+        </div>
+        <div class="qc"><div class="qc-label">Câu</div><div class="game-q-counter" id="q-counter">1/12</div></div>
       </div>
+      <div class="question-area">
+        <div class="question-meta" id="question-meta"></div>
+        <div class="media-area hidden" id="media-area"></div>
+        <div class="question-box"><div class="question-text" id="question-text">Đang tải câu hỏi...</div></div>
+        <div class="reveal-panel hidden" id="reveal-panel"></div>
+      </div>
+      <div class="timeline-bar"><div class="timeline-fill" id="timeline-fill"></div></div>
+    </div>
+    <div class="answer-zone">
       <div class="input-wrapper">
         <input type="text" class="answer-input" id="answer-input" placeholder="Nhập câu trả lời..." autocomplete="off" spellcheck="false"/>
         <span class="input-hint">Enter ↵</span>
       </div>
       <div class="saved-answer-indicator hidden" id="saved-answer-indicator"></div>
-      <div class="reveal-panel hidden" id="reveal-panel"></div>
       <div class="feedback-bar hidden" id="feedback-bar"></div>
     </div>
   </div>
@@ -189,7 +130,7 @@
 <div id="loading-overlay" class="screen hidden">
   <div class="loading-screen">
     <div class="spinner"></div>
-    <div style="font-size:15px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;font-weight:600">Đang tải câu hỏi...</div>
+    <div class="loading-text">Đang tải câu hỏi...</div>
   </div>
 </div>
 
@@ -258,12 +199,12 @@
 <!-- Cấu hình: API key, Spreadsheet ID, audio -->
 <script src="js/config.js?v=13"></script>
 <!-- Tài khoản / đăng nhập / bảng xếp hạng / quản trị -->
-<script src="js/deco.js?v=15"></script>
-<script src="js/portal.js?v=14"></script>
-<script src="js/auth.js?v=14"></script>
+<script src="js/portal.js?v=40"></script>
+<script src="js/auth.js?v=40"></script>
 <!-- Toàn bộ logic game -->
 <!-- Thống kê hồ sơ (số trận, số câu đã luyện) -->
 <script src="js/stats.js?v=1"></script>
+<script src="js/dash.js?v=1"></script>
 <script src="js/research.js?v=6"></script>
 <script src="js/adaptive.js?v=3"></script>
 <script src="js/docgen.js?v=3"></script>
@@ -275,9 +216,8 @@
 <script src="js/notebook.js?v=7"></script>
 <script src="js/voice.js?v=1"></script>
 <script src="js/replay.js?v=4"></script>
-<script src="js/app.js?v=28"></script>
+<script src="js/app.js?v=40"></script>
 <!-- Module Solo: thi đấu nhóm real-time (mời, Giành chuông) -->
 <script src="js/solo.js?v=1"></script>
-<script src="js/minimal-ui.js?v=1" defer></script>
 </body>
 </html>

@@ -11,11 +11,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #f3ede0; color: #261e15; overflow-x: hidden; }
+    body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #edf5ef; color: #101814; overflow-x: hidden; }
     h1, h2, h3, .font-display { font-family: 'Inter Tight', 'Inter', sans-serif; }
-    .panel-light { background: rgba(255, 253, 248, 0.92); border: 1px solid rgba(116, 86, 42, 0.16); backdrop-filter: blur(16px); }
+    .panel-light { background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(4, 120, 87, 0.16); backdrop-filter: blur(16px); }
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(116, 86, 42, 0.25); border-radius: 99px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(4, 120, 87, 0.25); border-radius: 99px; }
     .label-3d {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -28,21 +28,21 @@
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
   <!-- Compact Bright European Top Bar -->
-  <header class="h-14 shrink-0 px-3 sm:px-4 border-b border-[#74562a]/15 bg-[#fbf8f1] flex items-center justify-between gap-2 z-30 shadow-sm">
+  <header class="h-14 shrink-0 px-3 sm:px-4 border-b border-[#047857]/15 bg-[#ffffff] flex items-center justify-between gap-2 z-30 shadow-sm">
     <div class="flex items-center gap-2.5 shrink-0">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#9a6b21] to-[#c79338] text-white font-extrabold text-sm flex items-center justify-center shadow-sm">O63</div>
-      <span class="font-display font-bold text-sm sm:text-base tracking-tight hidden sm:inline text-[#261e15]">Olym63 AI Office 3D</span>
-      <span id="activeModelBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">GEMINI</span>
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#047857] to-[#00883a] text-white font-extrabold text-sm flex items-center justify-center shadow-sm">O63</div>
+      <span class="font-display font-bold text-sm sm:text-base tracking-tight hidden sm:inline text-[#101814]">Olym63 AI Office 3D</span>
+      <span id="activeModelBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">GEMINI</span>
     </div>
 
     <!-- CEO Command Bar -->
     <form id="ceoCommandForm" class="flex-1 max-w-lg flex items-center gap-1.5">
-      <input id="ceoCommandInput" type="text" placeholder="Ra lệnh cho nhân viên (VD: Kiểm tra API key, Đánh giá học sinh)..." class="w-full px-3 py-1.5 rounded-xl bg-white border border-[#74562a]/20 text-xs sm:text-sm text-[#261e15] placeholder-[#8c7d6b] focus:outline-none focus:border-[#9a6b21]" />
-      <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[#261e15] hover:bg-[#3e3123] text-white text-xs font-bold shrink-0 transition">Chạy</button>
+      <input id="ceoCommandInput" type="text" placeholder="Ra lệnh cho nhân viên (VD: Kiểm tra API key, Đánh giá học sinh)..." class="w-full px-3 py-1.5 rounded-xl bg-white border border-[#047857]/20 text-xs sm:text-sm text-[#101814] placeholder-[#66706a] focus:outline-none focus:border-[#047857]" />
+      <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[#101814] hover:bg-[#004431] text-white text-xs font-bold shrink-0 transition">Chạy</button>
     </form>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btnStartMeeting" type="button" class="px-3 py-1.5 rounded-xl bg-[#9a6b21] hover:bg-[#825818] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+      <button id="btnStartMeeting" type="button" class="px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#036249] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
         <i data-lucide="users-round" class="w-3.5 h-3.5"></i>
         <span>Bắt đầu cuộc họp</span>
       </button>
@@ -50,48 +50,48 @@
         <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
         <span class="hidden sm:inline">Word .docx</span>
       </button>
-      <button id="btnToggleLeft" type="button" class="lg:hidden p-2 rounded-lg bg-white border border-[#74562a]/20 text-[#9a6b21]" title="Tools"><i data-lucide="wrench" class="w-4 h-4"></i></button>
-      <button id="btnToggleRight" type="button" class="lg:hidden p-2 rounded-lg bg-white border border-[#74562a]/20 text-[#9a6b21]" title="Nhân viên"><i data-lucide="users" class="w-4 h-4"></i></button>
+      <button id="btnToggleLeft" type="button" class="lg:hidden p-2 rounded-lg bg-white border border-[#047857]/20 text-[#047857]" title="Tools"><i data-lucide="wrench" class="w-4 h-4"></i></button>
+      <button id="btnToggleRight" type="button" class="lg:hidden p-2 rounded-lg bg-white border border-[#047857]/20 text-[#047857]" title="Nhân viên"><i data-lucide="users" class="w-4 h-4"></i></button>
     </div>
   </header>
 
   <!-- Main 3-Column Studio -->
   <div class="flex-1 flex min-h-0 relative">
     <!-- LEFT SIDEBAR: AI ENGINES & OLYM63 TOOLS -->
-    <aside id="leftSidebar" class="hidden lg:flex flex-col w-64 shrink-0 border-r border-[#74562a]/15 bg-[#fbf8f1] p-3 gap-4 overflow-y-auto custom-scroll z-20 absolute lg:static inset-y-0 left-0">
+    <aside id="leftSidebar" class="hidden lg:flex flex-col w-64 shrink-0 border-r border-[#047857]/15 bg-[#ffffff] p-3 gap-4 overflow-y-auto custom-scroll z-20 absolute lg:static inset-y-0 left-0">
       <div class="space-y-2">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#7d6e5c] px-1">Kết nối AI Engine</div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#66706a] px-1">Kết nối AI Engine</div>
         <div id="aiEnginesList" class="space-y-1.5"></div>
-        <button id="btnConfigKeys" type="button" class="w-full px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-[#74562a]/20 text-xs font-semibold text-[#74562a] flex items-center justify-between transition">
+        <button id="btnConfigKeys" type="button" class="w-full px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-[#047857]/20 text-xs font-semibold text-[#047857] flex items-center justify-between transition">
           <span>Cấu hình API Key</span>
           <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
         </button>
       </div>
 
       <div class="space-y-2">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#7d6e5c] px-1">Công cụ Olym63</div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#66706a] px-1">Công cụ Olym63</div>
         <div class="space-y-1.5">
-          <button type="button" data-tool-modal="youtube" class="tool-btn w-full px-3 py-2 rounded-xl bg-white hover:bg-amber-50 border border-[#74562a]/15 text-xs font-semibold flex items-center justify-between transition">
+          <button type="button" data-tool-modal="youtube" class="tool-btn w-full px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-[#047857]/15 text-xs font-semibold flex items-center justify-between transition">
             <span class="flex items-center gap-2"><i data-lucide="youtube" class="w-4 h-4 text-red-600"></i>Nhập câu hỏi YouTube</span>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#8c7d6b]"></i>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#66706a]"></i>
           </button>
-          <button type="button" data-tool-modal="apikeys" class="tool-btn w-full px-3 py-2 rounded-xl bg-white hover:bg-amber-50 border border-[#74562a]/15 text-xs font-semibold flex items-center justify-between transition">
-            <span class="flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>Kiểm soát API Key</span>
-            <span id="badgeKeyWarn" class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">2</span>
+          <button type="button" data-tool-modal="apikeys" class="tool-btn w-full px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-[#047857]/15 text-xs font-semibold flex items-center justify-between transition">
+            <span class="flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4 text-emerald-600"></i>Kiểm soát API Key</span>
+            <span id="badgeKeyWarn" class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold">2</span>
           </button>
-          <button type="button" data-tool-modal="students" class="tool-btn w-full px-3 py-2 rounded-xl bg-white hover:bg-amber-50 border border-[#74562a]/15 text-xs font-semibold flex items-center justify-between transition">
+          <button type="button" data-tool-modal="students" class="tool-btn w-full px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-[#047857]/15 text-xs font-semibold flex items-center justify-between transition">
             <span class="flex items-center gap-2"><i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-700"></i>Đánh giá Học sinh</span>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#8c7d6b]"></i>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#66706a]"></i>
           </button>
-          <button type="button" data-tool-modal="features" class="tool-btn w-full px-3 py-2 rounded-xl bg-white hover:bg-amber-50 border border-[#74562a]/15 text-xs font-semibold flex items-center justify-between transition">
+          <button type="button" data-tool-modal="features" class="tool-btn w-full px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-[#047857]/15 text-xs font-semibold flex items-center justify-between transition">
             <span class="flex items-center gap-2"><i data-lucide="git-branch" class="w-4 h-4 text-indigo-700"></i>Kế hoạch Tính năng</span>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#8c7d6b]"></i>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#66706a]"></i>
           </button>
         </div>
       </div>
 
-      <div class="mt-auto p-2.5 rounded-xl bg-white border border-[#74562a]/15 text-[11px] text-[#7d6e5c] space-y-1">
-        <div class="font-bold text-[#9a6b21]">Nguồn Olym63</div>
+      <div class="mt-auto p-2.5 rounded-xl bg-white border border-[#047857]/15 text-[11px] text-[#66706a] space-y-1">
+        <div class="font-bold text-[#047857]">Nguồn Olym63</div>
         <div>• Google Sheets (21.649 ĐLĐO)</div>
         <div>• Cloudflare Worker 1 &amp; 2</div>
       </div>
@@ -106,25 +106,25 @@
       <!-- Top-Left Zoom / Meeting Pill -->
       <div class="absolute top-3 left-3 panel-light rounded-xl px-3 py-1.5 text-xs flex items-center gap-2 pointer-events-none shadow-sm">
         <span id="roomStatusDot" class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-        <span>Khu vực: <strong id="focusedRoomLabel" class="text-[#9a6b21]">Toàn cảnh</strong></span>
+        <span>Khu vực: <strong id="focusedRoomLabel" class="text-[#047857]">Toàn cảnh</strong></span>
       </div>
       <div id="livePill" class="absolute top-3 right-3 panel-light rounded-xl px-3 py-1.5 text-xs flex items-center gap-2 shadow-sm">
         <span id="liveDot" class="w-2 h-2 rounded-full bg-slate-400"></span><span id="liveText">…</span>
-        <button id="liveBtn" type="button" class="hidden px-2 py-0.5 rounded-lg bg-[#9a6b21] hover:bg-[#825818] text-white font-bold">Giao việc cho CEO</button>
+        <button id="liveBtn" type="button" class="hidden px-2 py-0.5 rounded-lg bg-[#047857] hover:bg-[#036249] text-white font-bold">Giao việc cho CEO</button>
       </div>
 
       <!-- Floating Boardroom Meeting Panel (when Meeting Mode is active) -->
-      <div id="meetingPanel" class="hidden absolute top-14 left-3 right-3 sm:right-auto sm:w-[420px] panel-light rounded-2xl p-4 shadow-2xl space-y-3 z-20 border-2 border-[#9a6b21]/50">
-        <div class="flex items-center justify-between border-b border-[#74562a]/15 pb-2">
+      <div id="meetingPanel" class="hidden absolute top-14 left-3 right-3 sm:right-auto sm:w-[420px] panel-light rounded-2xl p-4 shadow-2xl space-y-3 z-20 border-2 border-[#047857]/50">
+        <div class="flex items-center justify-between border-b border-[#047857]/15 pb-2">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></span>
-            <h3 class="font-display font-bold text-sm text-[#261e15]">Cuộc họp Hội đồng Định hướng Olym63</h3>
+            <h3 class="font-display font-bold text-sm text-[#101814]">Cuộc họp Hội đồng Định hướng Olym63</h3>
           </div>
-          <button id="btnEndMeeting" type="button" class="text-xs font-semibold text-[#7d6e5c] hover:text-[#261e15]">Kết thúc</button>
+          <button id="btnEndMeeting" type="button" class="text-xs font-semibold text-[#66706a] hover:text-[#101814]">Kết thúc</button>
         </div>
         <form id="meetingTopicForm" class="flex gap-1.5">
-          <input id="meetingTopicInput" type="text" value="Định hướng phát triển phần Vinh Quang & mở rộng CLB quý tới" class="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-[#74562a]/20 text-xs" />
-          <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#9a6b21] text-white text-xs font-bold shrink-0">Thảo luận</button>
+          <input id="meetingTopicInput" type="text" value="Định hướng phát triển phần Vinh Quang & mở rộng CLB quý tới" class="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-[#047857]/20 text-xs" />
+          <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#047857] text-white text-xs font-bold shrink-0">Thảo luận</button>
         </form>
         <div id="meetingDiscussionLog" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1 text-xs"></div>
         <button id="btnApproveDecision" type="button" class="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition">
@@ -137,21 +137,21 @@
     </main>
 
     <!-- RIGHT SIDEBAR: EMPLOYEE INTERACTION & LIVE TASK FEED -->
-    <aside id="rightSidebar" class="hidden lg:flex flex-col w-72 shrink-0 border-l border-[#74562a]/15 bg-[#fbf8f1] p-3 gap-3 overflow-y-auto custom-scroll z-20 absolute lg:static inset-y-0 right-0">
+    <aside id="rightSidebar" class="hidden lg:flex flex-col w-72 shrink-0 border-l border-[#047857]/15 bg-[#ffffff] p-3 gap-3 overflow-y-auto custom-scroll z-20 absolute lg:static inset-y-0 right-0">
       <div class="flex items-center justify-between">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-[#7d6e5c]">Tương tác Nhân viên</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#66706a]">Tương tác Nhân viên</span>
         <span id="empStatusPill" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Đang làm việc</span>
       </div>
 
-      <div id="selectedEmpCard" class="p-3 rounded-2xl bg-white border border-[#74562a]/15 space-y-2.5 shadow-sm"></div>
+      <div id="selectedEmpCard" class="p-3 rounded-2xl bg-white border border-[#047857]/15 space-y-2.5 shadow-sm"></div>
 
       <form id="empDirectForm" class="flex gap-1.5">
-        <input id="empDirectInput" type="text" placeholder="Giao việc riêng cho nhân viên..." class="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-[#74562a]/20 text-xs focus:outline-none focus:border-[#9a6b21]" />
-        <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#261e15] text-white text-xs font-bold">Gửi</button>
+        <input id="empDirectInput" type="text" placeholder="Giao việc riêng cho nhân viên..." class="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-[#047857]/20 text-xs focus:outline-none focus:border-[#047857]" />
+        <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#101814] text-white text-xs font-bold">Gửi</button>
       </form>
 
       <div class="flex-1 flex flex-col min-h-0 space-y-1.5">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#7d6e5c]">Nhiệm vụ &amp; Quyết định</div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#66706a]">Nhiệm vụ &amp; Quyết định</div>
         <div id="activityFeed" class="flex-1 overflow-y-auto custom-scroll space-y-1.5 pr-1"></div>
       </div>
     </aside>
@@ -159,10 +159,10 @@
 
   <!-- MODAL FOR TOOLS -->
   <div id="toolModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-[#fbf8f1] border border-[#74562a]/20 rounded-3xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-5 py-3.5 border-b border-[#74562a]/15 flex items-center justify-between">
-        <h2 id="toolModalTitle" class="font-display font-bold text-base text-[#9a6b21]">Công cụ</h2>
-        <button id="btnCloseToolModal" type="button" class="p-1.5 rounded-lg hover:bg-amber-100/70"><i data-lucide="x" class="w-4 h-4"></i></button>
+    <div class="bg-[#ffffff] border border-[#047857]/20 rounded-3xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-[#047857]/15 flex items-center justify-between">
+        <h2 id="toolModalTitle" class="font-display font-bold text-base text-[#047857]">Công cụ</h2>
+        <button id="btnCloseToolModal" type="button" class="p-1.5 rounded-lg hover:bg-emerald-100/70"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="toolModalBody" class="p-5 overflow-y-auto custom-scroll flex-1 text-xs sm:text-sm space-y-4"></div>
     </div>
@@ -228,7 +228,7 @@
     function showToast(msg) {
       const box = document.getElementById('toastBox');
       const el = document.createElement('div');
-      el.className = 'pointer-events-auto px-3.5 py-2 rounded-xl bg-[#261e15] text-[#fbf8f1] text-xs font-semibold shadow-xl';
+      el.className = 'pointer-events-auto px-3.5 py-2 rounded-xl bg-[#101814] text-[#ffffff] text-xs font-semibold shadow-xl';
       el.textContent = msg;
       box.appendChild(el);
       setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
@@ -244,15 +244,15 @@
     function renderEngines() {
       const engines = [
         { id: 'gemini', name: 'Gemini (Google)', sub: 'Chính · Worker 2', dot: 'bg-sky-500' },
-        { id: 'claude', name: 'Claude (Anthropic)', sub: 'Phân tích & Phản biện', dot: 'bg-amber-600' },
+        { id: 'claude', name: 'Claude (Anthropic)', sub: 'Phân tích & Phản biện', dot: 'bg-emerald-600' },
         { id: 'chatgpt', name: 'ChatGPT (OpenAI)', sub: 'Lập kế hoạch & Viết', dot: 'bg-emerald-600' }
       ];
       document.getElementById('aiEnginesList').innerHTML = engines.map(e => {
         const act = state.activeEngine === e.id;
         return `
-          <button type="button" data-eng="${e.id}" class="w-full px-3 py-2 rounded-xl border text-left transition flex items-center justify-between ${act ? 'bg-amber-100/80 border-[#9a6b21] text-[#261e15]' : 'bg-white border-[#74562a]/15 text-[#4a3a28] hover:bg-amber-50'}">
-            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full ${e.dot}"></span><div><div class="text-xs font-bold">${e.name}</div><div class="text-[10px] text-[#7d6e5c]">${e.sub}</div></div></div>
-            ${act ? '<span class="text-[10px] font-bold text-[#9a6b21]">Active</span>' : ''}
+          <button type="button" data-eng="${e.id}" class="w-full px-3 py-2 rounded-xl border text-left transition flex items-center justify-between ${act ? 'bg-emerald-100/80 border-[#047857] text-[#101814]' : 'bg-white border-[#047857]/15 text-[#064e3b] hover:bg-emerald-50'}">
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full ${e.dot}"></span><div><div class="text-xs font-bold">${e.name}</div><div class="text-[10px] text-[#66706a]">${e.sub}</div></div></div>
+            ${act ? '<span class="text-[10px] font-bold text-[#047857]">Active</span>' : ''}
           </button>`;
       }).join('');
       document.getElementById('activeModelBadge').textContent = state.activeEngine.toUpperCase();
@@ -268,20 +268,20 @@
       document.getElementById('selectedEmpCard').innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <div>
-            <div class="font-display font-bold text-sm text-[#9a6b21]">${emp.name}</div>
-            <div class="text-[11px] text-[#7d6e5c]">${emp.role} · ${room ? room.name : ''}</div>
+            <div class="font-display font-bold text-sm text-[#047857]">${emp.name}</div>
+            <div class="text-[11px] text-[#66706a]">${emp.role} · ${room ? room.name : ''}</div>
           </div>
-          <select id="empEngineSelect" class="px-2 py-1 rounded-lg bg-[#fbf8f1] border border-[#74562a]/20 text-[11px] font-semibold">
+          <select id="empEngineSelect" class="px-2 py-1 rounded-lg bg-[#ffffff] border border-[#047857]/20 text-[11px] font-semibold">
             <option value="gemini" ${emp.engine === 'gemini' ? 'selected' : ''}>Gemini</option>
             <option value="claude" ${emp.engine === 'claude' ? 'selected' : ''}>Claude</option>
             <option value="chatgpt" ${emp.engine === 'chatgpt' ? 'selected' : ''}>ChatGPT</option>
           </select>
         </div>
-        <div class="text-xs bg-[#fbf8f1] p-2.5 rounded-xl border border-[#74562a]/10 text-[#261e15]">
-          <span class="text-[#7d6e5c]">Nhiệm vụ:</span> ${emp.task}
+        <div class="text-xs bg-[#ffffff] p-2.5 rounded-xl border border-[#047857]/10 text-[#101814]">
+          <span class="text-[#66706a]">Nhiệm vụ:</span> ${emp.task}
         </div>
         <div class="flex gap-1.5">
-          <button type="button" id="btnCallEmpHere" class="flex-1 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-semibold">Zoom tới phòng</button>
+          <button type="button" id="btnCallEmpHere" class="flex-1 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-semibold">Zoom tới phòng</button>
           <button type="button" id="btnRunEmpTask" class="flex-1 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold">Thực thi</button>
         </div>`;
       document.getElementById('empEngineSelect').addEventListener('change', e => { emp.engine = e.target.value; saveState(); pushFeed(emp.name, `Đã đổi sang ${emp.engine.toUpperCase()}.`); });
@@ -291,9 +291,9 @@
 
     function renderFeed() {
       document.getElementById('activityFeed').innerHTML = state.feed.map(f => `
-        <div class="p-2.5 rounded-xl bg-white border border-[#74562a]/12 text-xs">
-          <div class="flex items-center justify-between text-[10px] text-[#7d6e5c]"><strong class="text-[#9a6b21]">${f.who}</strong><span>${f.time}</span></div>
-          <div class="text-[#261e15] mt-0.5">${f.text}</div>
+        <div class="p-2.5 rounded-xl bg-white border border-[#047857]/12 text-xs">
+          <div class="flex items-center justify-between text-[10px] text-[#66706a]"><strong class="text-[#047857]">${f.who}</strong><span>${f.time}</span></div>
+          <div class="text-[#101814] mt-0.5">${f.text}</div>
         </div>`).join('');
     }
 
@@ -301,7 +301,7 @@
       const items = [{ id: 'all', name: 'Toàn cảnh' }, ...state.rooms];
       document.getElementById('roomZoomBar').innerHTML = items.map(r => {
         const act = state.focusedRoomId === r.id;
-        return `<button type="button" data-zoom-room="${r.id}" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 transition ${act ? 'bg-[#9a6b21] text-white' : 'text-[#4a3a28] hover:bg-amber-100/70'}">${r.name}</button>`;
+        return `<button type="button" data-zoom-room="${r.id}" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 transition ${act ? 'bg-[#047857] text-white' : 'text-[#064e3b] hover:bg-emerald-100/70'}">${r.name}</button>`;
       }).join('');
       document.querySelectorAll('[data-zoom-room]').forEach(b => b.addEventListener('click', () => focusRoom(b.dataset.zoomRoom)));
     }
@@ -314,7 +314,7 @@
     let empActors = [], roomHighlightRing = null;
 
     const DEPT_PALETTES = {
-      ceo:        { primary: 0x1b2a52, secondary: 0xe8c872, accent: 0xffd27a, rug: 0x2c4380, wall: 0x2c3e73, hex: '#e8c872' },
+      ceo:        { primary: 0x1b2a52, secondary: 0xe8c872, accent: 0xffd27a, rug: 0x2c4380, wall: 0x2c3e73, hex: '#ffe851' },
       data:       { primary: 0x2563eb, secondary: 0x22d3ee, accent: 0x7dd3fc, rug: 0x5b8def, wall: 0x6f9bf5, hex: '#2563eb' },
       academic:   { primary: 0x1e3a8a, secondary: 0x34d399, accent: 0xfde68a, rug: 0x3fbf8f, wall: 0x5fcf9f, hex: '#34d399' },
       assessment: { primary: 0x8b5cf6, secondary: 0x14b8a6, accent: 0xc4b5fd, rug: 0x8d6bf0, wall: 0xa68bf7, hex: '#8b5cf6' },
@@ -568,7 +568,7 @@
       const working = {}; v.steps.forEach(s => { if (s.status === 'running') working[DEPT_ROOM[s.dept]] = true; });
       Object.keys(roomBeacons).forEach(id => { roomBeacons[id].visible = !!working[id]; });
       empActors.forEach(a => { const r = state.rooms.find(x => x.id === a.data.room); if (working[a.data.room] && r) { a.targetPos.set(r.x, 0, r.z - 0.1 + 1.1); a.waitTimer = 1000; } else if (a.waitTimer > 900) a.waitTimer = 0; });
-      document.getElementById('liveDot').className = 'w-2 h-2 rounded-full ' + (v.status === 'running' ? 'bg-amber-500 animate-pulse' : v.status === 'failed' ? 'bg-red-500' : 'bg-emerald-500');
+      document.getElementById('liveDot').className = 'w-2 h-2 rounded-full ' + (v.status === 'running' ? 'bg-emerald-500 animate-pulse' : v.status === 'failed' ? 'bg-red-500' : 'bg-emerald-500');
       document.getElementById('liveText').textContent = `${v.title.slice(0, 28)} · ${v.progress.done}/${v.progress.total} · AI ${v.budget.used}/${v.budget.max}` + (v.status === 'awaiting_approval' ? ' · chờ phê duyệt' : '');
     }
     function liveLoop() {
@@ -886,14 +886,14 @@
       state.rooms.forEach(r => {
         const p = proj(new THREE.Vector3(r.x, 1.95, r.z));
         if (!p) return;
-        html += `<div onclick="focusRoom('${r.id}')" style="left:${p.x}px;top:${p.y}px" class="label-3d px-2 py-0.5 rounded-lg bg-[#fbf8f1]/95 border border-[#9a6b21]/40 text-[10px] font-bold text-[#261e15] shadow-sm">${r.name}</div>`;
+        html += `<div onclick="focusRoom('${r.id}')" style="left:${p.x}px;top:${p.y}px" class="label-3d px-2 py-0.5 rounded-lg bg-[#ffffff]/95 border border-[#047857]/40 text-[10px] font-bold text-[#101814] shadow-sm">${r.name}</div>`;
       });
 
       empActors.forEach(act => {
         const p = proj(new THREE.Vector3(act.group.position.x, 1.72, act.group.position.z));
         if (!p) return;
         const isSel = act.data.id === state.selectedEmpId;
-        html += `<div onclick="selectEmpFrom3d('${act.data.id}')" style="left:${p.x}px;top:${p.y}px" class="label-3d px-1.5 py-0.5 rounded-md ${isSel ? 'bg-[#9a6b21] text-white font-bold' : 'bg-[#261e15]/85 text-[#fbf8f1]'} text-[9px] shadow">${act.data.name.split('·')[0].trim()}</div>`;
+        html += `<div onclick="selectEmpFrom3d('${act.data.id}')" style="left:${p.x}px;top:${p.y}px" class="label-3d px-1.5 py-0.5 rounded-md ${isSel ? 'bg-[#047857] text-white font-bold' : 'bg-[#101814]/85 text-[#ffffff]'} text-[9px] shadow">${act.data.name.split('·')[0].trim()}</div>`;
       });
       layer.innerHTML = html;
     }
@@ -966,7 +966,7 @@
 
     function runMeetingDiscussion(topic) {
       const box = document.getElementById('meetingDiscussionLog');
-      box.innerHTML = `<div class="p-2 rounded-xl bg-amber-50 border border-amber-200"><strong class="text-[#9a6b21]">CEO:</strong> Mời các trưởng phòng đề xuất phương án cho: "${topic}"</div>`;
+      box.innerHTML = `<div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200"><strong class="text-[#047857]">CEO:</strong> Mời các trưởng phòng đề xuất phương án cho: "${topic}"</div>`;
       const opinions = [
         { who: 'Minh · Dữ liệu (Gemini)', msg: 'Cần đồng bộ thêm bộ câu hỏi ĐĐVQ mới từ YouTube vào Google Sheets để đủ dữ liệu đánh giá.' },
         { who: 'Lan · Học thuật (Claude)', msg: 'Đề xuất ưu tiên mở phần Vinh Quang (ĐĐVQ) và lọc câu hỏi theo 11 môn còn yếu.' },
@@ -976,7 +976,7 @@
       opinions.forEach((op, idx) => {
         setTimeout(() => {
           if (!state.inMeeting) return;
-          box.innerHTML += `<div class="p-2 rounded-xl bg-white border border-[#74562a]/12"><strong>${op.who}:</strong> ${op.msg}</div>`;
+          box.innerHTML += `<div class="p-2 rounded-xl bg-white border border-[#047857]/12"><strong>${op.who}:</strong> ${op.msg}</div>`;
           box.scrollTop = box.scrollHeight;
         }, (idx + 1) * 450);
       });
@@ -1006,7 +1006,7 @@
       modal.classList.remove('hidden');
       if (type === 'engineKeys') {
         title.textContent = 'Cấu hình API Key cho Gemini · Claude · ChatGPT';
-        body.innerHTML = `<div class="space-y-3"><div><label class="block text-xs font-semibold mb-1">Gemini API Key</label><input id="inpKeyGemini" type="password" value="${state.engineKeys.gemini}" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#74562a]/20 text-xs"/></div><div><label class="block text-xs font-semibold mb-1">Claude API Key</label><input id="inpKeyClaude" type="password" value="${state.engineKeys.claude}" placeholder="sk-ant-..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#74562a]/20 text-xs"/></div><div><label class="block text-xs font-semibold mb-1">ChatGPT API Key</label><input id="inpKeyChatgpt" type="password" value="${state.engineKeys.chatgpt}" placeholder="sk-..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#74562a]/20 text-xs"/></div><button id="btnSaveEngineKeys" type="button" class="px-4 py-2 rounded-xl bg-[#9a6b21] text-white font-bold text-xs">Lưu kết nối</button></div>`;
+        body.innerHTML = `<div class="space-y-3"><div><label class="block text-xs font-semibold mb-1">Gemini API Key</label><input id="inpKeyGemini" type="password" value="${state.engineKeys.gemini}" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#047857]/20 text-xs"/></div><div><label class="block text-xs font-semibold mb-1">Claude API Key</label><input id="inpKeyClaude" type="password" value="${state.engineKeys.claude}" placeholder="sk-ant-..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#047857]/20 text-xs"/></div><div><label class="block text-xs font-semibold mb-1">ChatGPT API Key</label><input id="inpKeyChatgpt" type="password" value="${state.engineKeys.chatgpt}" placeholder="sk-..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#047857]/20 text-xs"/></div><button id="btnSaveEngineKeys" type="button" class="px-4 py-2 rounded-xl bg-[#047857] text-white font-bold text-xs">Lưu kết nối</button></div>`;
         document.getElementById('btnSaveEngineKeys').addEventListener('click', () => {
           state.engineKeys.gemini = document.getElementById('inpKeyGemini').value.trim();
           state.engineKeys.claude = document.getElementById('inpKeyClaude').value.trim();
@@ -1015,7 +1015,7 @@
         });
       } else if (type === 'youtube') {
         title.textContent = 'Nhập câu hỏi từ YouTube → Google Sheets';
-        body.innerHTML = `<form id="mYtForm" class="flex flex-wrap gap-2"><input id="mYtUrl" type="url" required value="https://www.youtube.com/watch?v=vtvshows-o26" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-white border border-[#74562a]/20 text-xs"/><input id="mYtTitle" type="text" required value="Olympia 26 · Tuần 4" class="w-44 px-3 py-2 rounded-xl bg-white border border-[#74562a]/20 text-xs"/><select id="mYtTab" class="px-3 py-2 rounded-xl bg-white border border-[#74562a]/20 text-xs"><option>WKD</option><option>WVD</option><option>VCNV</option><option>TangToc</option><option>XP</option></select><button type="submit" class="px-4 py-2 rounded-xl bg-[#9a6b21] text-white font-bold text-xs">Giao NV Minh</button></form><div class="space-y-2">${state.ytPlans.map(p => `<div class="p-3 rounded-xl bg-white border border-[#74562a]/12 flex justify-between"><span><strong>[${p.tab}]</strong> ${p.title}</span><span class="text-emerald-700 font-semibold">Đã lập kế hoạch</span></div>`).join('')}</div>`;
+        body.innerHTML = `<form id="mYtForm" class="flex flex-wrap gap-2"><input id="mYtUrl" type="url" required value="https://www.youtube.com/watch?v=vtvshows-o26" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-white border border-[#047857]/20 text-xs"/><input id="mYtTitle" type="text" required value="Olympia 26 · Tuần 4" class="w-44 px-3 py-2 rounded-xl bg-white border border-[#047857]/20 text-xs"/><select id="mYtTab" class="px-3 py-2 rounded-xl bg-white border border-[#047857]/20 text-xs"><option>WKD</option><option>WVD</option><option>VCNV</option><option>TangToc</option><option>XP</option></select><button type="submit" class="px-4 py-2 rounded-xl bg-[#047857] text-white font-bold text-xs">Giao NV Minh</button></form><div class="space-y-2">${state.ytPlans.map(p => `<div class="p-3 rounded-xl bg-white border border-[#047857]/12 flex justify-between"><span><strong>[${p.tab}]</strong> ${p.title}</span><span class="text-emerald-700 font-semibold">Đã lập kế hoạch</span></div>`).join('')}</div>`;
         document.getElementById('mYtForm').addEventListener('submit', e => {
           e.preventDefault(); const t = document.getElementById('mYtTitle').value, tab = document.getElementById('mYtTab').value;
           state.ytPlans.unshift({ id: 'yt-' + Date.now(), title: t, tab, done: false }); saveState(); modal.classList.add('hidden');
@@ -1023,17 +1023,17 @@
         });
       } else if (type === 'apikeys') {
         title.textContent = 'Kiểm soát API Key & Hạn mức Olym63';
-        body.innerHTML = `<table class="w-full text-left text-xs"><thead><tr class="border-b border-[#74562a]/15 text-[#7d6e5c]"><th class="py-2">Key</th><th>Hạn mức</th><th>Hết hạn</th><th></th></tr></thead><tbody class="divide-y divide-[#74562a]/10">${state.apiKeys.map(k => `<tr><td class="py-2.5"><strong>${k.name}</strong><div class="text-[10px] text-[#7d6e5c]">${k.masked}</div></td><td>${k.used}/${k.limit}</td><td>${k.expiry} (${daysUntil(k.expiry)}d)</td><td class="text-right"><button data-rot="${k.id}" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-semibold">Xoay Key</button></td></tr>`).join('')}</tbody></table>`;
+        body.innerHTML = `<table class="w-full text-left text-xs"><thead><tr class="border-b border-[#047857]/15 text-[#66706a]"><th class="py-2">Key</th><th>Hạn mức</th><th>Hết hạn</th><th></th></tr></thead><tbody class="divide-y divide-[#047857]/10">${state.apiKeys.map(k => `<tr><td class="py-2.5"><strong>${k.name}</strong><div class="text-[10px] text-[#66706a]">${k.masked}</div></td><td>${k.used}/${k.limit}</td><td>${k.expiry} (${daysUntil(k.expiry)}d)</td><td class="text-right"><button data-rot="${k.id}" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-950 font-semibold">Xoay Key</button></td></tr>`).join('')}</tbody></table>`;
         body.querySelectorAll('[data-rot]').forEach(b => b.addEventListener('click', () => {
           const k = state.apiKeys.find(x => x.id === b.dataset.rot); const d = new Date('2026-12-10T00:00:00'); d.setDate(d.getDate() + 30);
           k.expiry = d.toISOString().slice(0, 10); k.used = 0; saveState(); openToolModal('apikeys'); pushFeed('Huy · Keys', `Đã xoay vòng ${k.name} đến ${k.expiry}.`);
         }));
       } else if (type === 'students') {
         title.textContent = 'Phòng Đánh giá Năng lực & Lộ trình Học sinh';
-        body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${state.students.map(s => `<div class="p-3.5 rounded-2xl bg-white border border-[#74562a]/15 space-y-1.5"><div class="flex justify-between items-center"><strong class="text-[#9a6b21]">${s.name}</strong><span class="text-xs">TB: <strong>${s.avg}</strong></span></div><div class="text-emerald-800 text-xs">Mạnh: ${s.strong}</div><div class="text-red-700 text-xs">Yếu: ${s.weak}</div><div class="text-[#261e15] text-xs pt-1 border-t border-[#74562a]/10">Phương hướng: ${s.plan}</div></div>`).join('')}</div>`;
+        body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${state.students.map(s => `<div class="p-3.5 rounded-2xl bg-white border border-[#047857]/15 space-y-1.5"><div class="flex justify-between items-center"><strong class="text-[#047857]">${s.name}</strong><span class="text-xs">TB: <strong>${s.avg}</strong></span></div><div class="text-emerald-800 text-xs">Mạnh: ${s.strong}</div><div class="text-red-700 text-xs">Yếu: ${s.weak}</div><div class="text-[#101814] text-xs pt-1 border-t border-[#047857]/10">Phương hướng: ${s.plan}</div></div>`).join('')}</div>`;
       } else if (type === 'features') {
         title.textContent = 'Kế hoạch Phát triển Tính năng olym63-main';
-        body.innerHTML = `<form id="mFeatForm" class="flex gap-2"><input id="mFeatTitle" type="text" required placeholder="Tên tính năng mới..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#74562a]/20 text-xs"/><button type="submit" class="px-4 py-2 rounded-xl bg-[#9a6b21] text-white font-bold text-xs">Lên kế hoạch</button></form><div class="space-y-2">${state.features.map(f => `<div class="p-3 rounded-xl bg-white border border-[#74562a]/12"><strong>${f.title}</strong> <span class="text-[#7d6e5c]">(${f.files})</span></div>`).join('')}</div>`;
+        body.innerHTML = `<form id="mFeatForm" class="flex gap-2"><input id="mFeatTitle" type="text" required placeholder="Tên tính năng mới..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#047857]/20 text-xs"/><button type="submit" class="px-4 py-2 rounded-xl bg-[#047857] text-white font-bold text-xs">Lên kế hoạch</button></form><div class="space-y-2">${state.features.map(f => `<div class="p-3 rounded-xl bg-white border border-[#047857]/12"><strong>${f.title}</strong> <span class="text-[#66706a]">(${f.files})</span></div>`).join('')}</div>`;
         document.getElementById('mFeatForm').addEventListener('submit', e => {
           e.preventDefault(); const t = document.getElementById('mFeatTitle').value;
           state.features.unshift({ id: 'f-' + Date.now(), title: t, files: 'index.html, js/solo.js', done: false }); saveState(); modal.classList.add('hidden');

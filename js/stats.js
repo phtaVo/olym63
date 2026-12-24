@@ -84,16 +84,16 @@ const STATS = (() => {
   function cardHtml(rows, loading) {
     const totalPlayed = rows.reduce((s, r) => s + r.played, 0);
     const items = rows.map(r => {
-      if (r.soon) return `<div class="stat-row stat-soon"><div class="stat-head"><span class="stat-name">${r.icon} ${r.label}</span><span class="stat-played">Sắp ra mắt</span></div></div>`;
+      if (r.soon) return `<div class="stat-row stat-soon"><div class="stat-head"><span class="stat-name">${r.label}</span><span class="stat-played">Sắp ra mắt</span></div></div>`;
       const pct = r.total ? Math.min(100, Math.round(r.seen * 100 / r.total)) : 0;
       const frac = r.total != null ? `${r.seen} / ${r.total} câu` : `${r.seen} câu${loading ? ' · đang tải tổng...' : ''}`;
       return `<div class="stat-row">
-        <div class="stat-head"><span class="stat-name">${r.icon} ${r.label}</span><span class="stat-played">${r.played} trận</span></div>
+        <div class="stat-head"><span class="stat-name">${r.label}</span><span class="stat-played">${r.played} trận</span></div>
         <div class="stat-bar"><div class="stat-bar-fill" style="width:${pct}%"></div></div>
         <div class="stat-sub"><span>Câu khác nhau đã luyện: <b>${frac}</b></span>${r.total ? `<span>${pct}%</span>` : ''}</div>
       </div>`;
     }).join('');
-    return `<div class="profile-card-title">📊 Tiến độ luyện tập <span class="stat-total">${totalPlayed} trận</span></div>${items}
+    return `<div class="profile-card-title">Tiến độ luyện tập <span class="stat-total">${totalPlayed} trận</span></div>${items}
       <div class="profile-info-note">Chỉ tính các câu khác nhau (một câu luyện nhiều lần chỉ đếm một lần). Số liệu được lưu trên thiết bị này.</div>`;
   }
 

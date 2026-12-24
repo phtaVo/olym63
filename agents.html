@@ -41,11 +41,13 @@ label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
 .warn{padding:8px 10px;border-radius:10px;border:1px solid var(--b1);font-size:12px;margin:8px 0}.err{color:var(--bad);font-size:12px;margin-top:6px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/pages.css?v=1">
 </head>
 <body>
 <header>
-  <h1>🏛️ Olym63 · AI Command Center</h1><span class="pill">Giai đoạn 1</span><span id="mode" class="pill"></span>
-  <span class="grow"></span><span id="who" class="pill"></span><button id="theme" title="Đổi sáng/tối">🌓</button>
+  <h1>Olym63 · AI Command Center</h1><span class="pill">Giai đoạn 1</span><span id="mode" class="pill"></span>
+  <span class="grow"></span><span id="who" class="pill"></span><button id="theme" title="Đổi sáng/tối"></button>
 </header>
 <main>
   <div class="stack"><div class="card"><h2>Sơ đồ tổ chức</h2><div id="org"></div></div></div>
@@ -162,13 +164,13 @@ function renderTask(){
 function renderReport(){
   const t=S.cur,el=$('report');if(!t||!t.result){el.hidden=true;return;}el.hidden=false;const r=t.result.report;
   el.replaceChildren(h('h2',{},'Báo cáo của CEO'),
-    r.synthetic_data?h('div',{class:'warn'},'⚠️ Dữ liệu MÔ PHỎNG (Giai đoạn 1). Chưa phải phân tích học sinh thật.'):null,
+    r.synthetic_data?h('div',{class:'warn'},'Dữ liệu MÔ PHỎNG (Giai đoạn 1). Chưa phải phân tích học sinh thật.'):null,
     h('div',{class:'row'},h('span',{class:'st '+(r.qa_verdict==='pass'?'done':'failed')},'Kiểm duyệt: '+(r.qa_verdict==='pass'?'đạt':'có nhận định bị đánh dấu')),h('span',{class:'pill'},'Đề xuất chưa được áp dụng cho đến khi có người duyệt')),
     ...r.sections.map(s=>h('div',{style:'margin-top:10px'},h('b',{},s.title),h('div',{style:'color:var(--mut);font-size:12px'},s.summary||''),...s.claims_accepted.map(c=>h('div',{class:'claim'},c.text,' ',h('small',{},'['+c.confidence+']'))),s.claims_excluded?h('div',{class:'claim bad'},s.claims_excluded+' nhận định bị loại vì thiếu bằng chứng'):null)),
     ...(r.unresolved||[]).map(u=>h('div',{class:'claim bad'},u.step_key+': '+u.msg)),
     (r.students&&r.students.length)?h('div',{style:'margin-top:12px'},h('b',{},'Học sinh cần hỗ trợ ('+r.students.length+')'),...r.students.map(st=>{const pl=(r.plans||[]).find(x=>x.ref===st.ref);
       return h('div',{class:'claim'+(st.risk==='high'?' bad':'')},h('b',{},st.name+(st.klass?' · '+st.klass:'')),' — '+(st.risk==='high'?'nguy cơ cao':'cần theo dõi')+', đúng '+st.overall_pct+'% ('+st.n+' lượt). '+(st.reasons||[]).join('; ')+'.',
-        pl?h('div',{style:'font-size:12px;margin-top:4px'},h('div',{},'🎯 '+pl.goal),...(pl.daily||[]).map(x=>h('div',{},'• Hằng ngày: '+x)),...(pl.weekly||[]).map(x=>h('div',{},'• '+x)),pl.check?h('div',{},'✔ '+pl.check):null):null);}),
+        pl?h('div',{style:'font-size:12px;margin-top:4px'},h('div',{},''+pl.goal),...(pl.daily||[]).map(x=>h('div',{},'• Hằng ngày: '+x)),...(pl.weekly||[]).map(x=>h('div',{},'• '+x)),pl.check?h('div',{},'✔ '+pl.check):null):null);}),
       r.plans_by_ai?h('small',{style:'color:var(--mut)'},'Lộ trình do AI soạn từ số liệu đã ẩn danh; chờ giáo viên duyệt.'):null):null,
     (r.review_sets&&r.review_sets.length)?h('div',{class:'warn'},'Đã gom bộ câu sai để ôn: '+r.review_sets.map(x=>x.subject+' ('+x.qids.length+' câu)').join(', ')):null,
     t.status==='awaiting_approval'?h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'ok',onclick:()=>decide('approved')},'✓ Phê duyệt'),h('button',{class:'no',onclick:()=>{const n=prompt('Lý do từ chối?')||'';decide('rejected',n);}},'✗ Từ chối')):h('span',{class:'st '+t.status},TST[t.status]));

@@ -49,7 +49,8 @@ Mở file `js/config.js` và điền:
 olympia-web/
 ├── index.html          # Trang chính
 ├── css/
-│   └── style.css       # Toàn bộ giao diện
+│   ├── ui.css          # Giao diện chính (header, trang chủ, màn thi, kết quả...)
+│   └── pages.css       # Giao diện các trang quản trị riêng
 ├── js/
 │   ├── config.js        # Sửa API key + Spreadsheet ID ở đây
 │   └── app.js            # Logic game (đã port từ Code.gs)

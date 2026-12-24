@@ -1,0 +1,15 @@
+/* Chủ đề chung cho các trang phụ (quản trị, phân tích, chia sẻ, agent) — cùng bảng màu với css/ui.css */
+:root:root{--bg:#edf5ef;--card:#fff;--card-b:transparent;--text:#101814;--mut:#66706a;--muted:#66706a;--line:#dbe7df;--hover:#eef5f0;
+  --acc:#047857;--acc-s:#d6ffd7;--accent:#047857;--accent-dark:#036249;--bg2:#fff;--border:#dbe7df;--text-muted:#66706a;--gold:#047857;
+  --em:#047857;--b1:#047857;--b2:#036249;--run:#e2a400;--ok:#00883a;--bad:#c40000;--sh:0 0 15px rgba(0,0,0,.08);
+  --blue:#047857;--blue-bg:#d6ffd7;--font-display:Inter,system-ui,sans-serif;--font-body:Inter,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#0b1511;--card:#131f19;--text:#e7f0eb;--mut:#94a59c;--muted:#94a59c;--line:#27473a;--hover:#1a2a22;
+  --acc:#3cc98f;--acc-s:#1d3d30;--bg2:#131f19;--border:#27473a;--text-muted:#94a59c;--em:#3cc98f;--blue:#3cc98f;--blue-bg:#1d3d30;color-scheme:dark}}
+body{background:var(--bg)!important;color:var(--text);font-family:Inter,system-ui,sans-serif!important}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif!important}
+header,.topbar{background:var(--card)!important;box-shadow:0 0 8px rgba(0,0,0,.1);border:0!important;backdrop-filter:none!important}
+.card{border-radius:24px;box-shadow:var(--sh);backdrop-filter:none!important}
+.btn,button.pri{border-radius:10px!important;font-weight:700}
+.btn.p,button.pri,#submit-btn,.card>button{background:#047857!important;color:#fff!important;border-color:#047857!important}
+input,select,textarea{border-radius:12px}
+.topbar .btn:not(.p),.side,.topbar .chip{background:var(--card);color:var(--text)}

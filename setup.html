@@ -48,11 +48,12 @@
   .api-row label { margin-top: 0; font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
   .api-row input { font-size: 13px; padding: 9px 12px; }
 </style>
-<link rel="stylesheet" href="css/minimal.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/pages.css?v=1">
 </head>
 <body>
   <div class="card">
-    <h1>🔑 Khởi tạo Admin</h1>
+    <h1>Khởi tạo Admin</h1>
     <p class="sub">Chỉ dùng <b>một lần duy nhất</b> lúc mới deploy — tạo tài khoản quản trị đầu tiên cho hệ thống Olympia Web.</p>
 
     <label>Họ và tên</label>
@@ -99,7 +100,7 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) { showMsg('err', data.error || 'Có lỗi xảy ra, thử lại sau.'); }
-        else { showMsg('ok', '✅ ' + (data.message || 'Đã tạo admin thành công!') + ' Giờ bạn có thể quay lại trang chủ và đăng nhập.'); }
+        else { showMsg('ok', '' + (data.message || 'Đã tạo admin thành công!') + ' Giờ bạn có thể quay lại trang chủ và đăng nhập.'); }
       } catch (e) {
         showMsg('err', 'Không kết nối được tới Worker. Kiểm tra lại URL và mạng.');
       }
@@ -112,6 +113,5 @@
       msg.textContent = text;
     }
   </script>
-<script src="js/minimal-ui.js?v=1" defer></script>
 </body>
 </html>

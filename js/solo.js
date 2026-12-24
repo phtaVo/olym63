@@ -102,7 +102,7 @@ const SOLO = (function () {
     try { roomWS = new WebSocket(url); } catch (e) { showToast('Không kết nối được phòng.'); return; }
     roomWS.onopen = () => { renderSolo(); if (typeof onOpenExtra === 'function') onOpenExtra(); };
     roomWS.onmessage = onRoomMessage;
-    roomWS.onclose = () => { if (room.code && room.phase !== 'finished') showToast('⚠️ Mất kết nối tới phòng.'); };
+    roomWS.onclose = () => { if (room.code && room.phase !== 'finished') showToast('Mất kết nối tới phòng.'); };
     roomWS.onerror = () => {};
   }
   function closeRoom(silent) {
@@ -177,7 +177,7 @@ const SOLO = (function () {
         room.phase = 'finished'; room.finalPlayers = msg.players; stopLocalTimer(); AUDIO.stopAll();
         break;
       case 'error':
-        showToast('⚠️ ' + msg.message); break;
+        showToast('' + msg.message); break;
     }
     renderSolo();
   }
@@ -209,7 +209,7 @@ const SOLO = (function () {
     localTimer = setInterval(() => {
       n--;
       const el = document.getElementById('solo-countdown-num');
-      if (el) el.textContent = n > 0 ? String(n) : '🔔';
+      if (el) el.textContent = n > 0 ? String(n) : '!';
       if (n <= 0) { clearInterval(localTimer); localTimer = null; }
     }, 1000);
   }
@@ -257,7 +257,7 @@ const SOLO = (function () {
         sendRoom({ type: 'set_game', sheet: composeSheet });
       });
     } catch (e) {
-      showToast('❌ Không tạo được phòng. Đảm bảo bạn đang mở đúng địa chỉ máy chủ nhóm (không phải trang GitHub).');
+      showToast('Không tạo được phòng. Đảm bảo bạn đang mở đúng địa chỉ máy chủ nhóm (không phải trang GitHub).');
     }
   }
 
@@ -280,7 +280,7 @@ const SOLO = (function () {
     if (!el) return;
     el.select();
     el.setSelectionRange(0, 99999);
-    const done = () => showToast('📋 Đã copy link phòng!');
+    const done = () => showToast('Đã copy link phòng!');
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(el.value).then(done).catch(() => { document.execCommand('copy'); done(); });
@@ -294,10 +294,10 @@ const SOLO = (function () {
     if (!isHost) return;
     const connectedCount = room.players.filter(p => p.connected).length;
     if (connectedCount < 2) { showToast('Cần tối thiểu 2 người chơi đang ở trong phòng.'); return; }
-    showToast('⏳ Đang tải câu hỏi...');
+    showToast('Đang tải câu hỏi...');
     const loader = room.sheet === 've_dich' ? loadVeDich() : loadKhoiDong();
     loader.then(result => {
-      if (!result.success) { showToast('❌ ' + (result.error || 'Không tải được câu hỏi.')); return; }
+      if (!result.success) { showToast('' + (result.error || 'Không tải được câu hỏi.')); return; }
       sendRoom({ type: 'set_questions', questions: result.questions });
     });
   }
@@ -318,7 +318,7 @@ const SOLO = (function () {
     const ind = document.getElementById('solo-saved-indicator');
     if (ind) {
       ind.classList.remove('hidden');
-      ind.textContent = val ? `📝 Đã ghi nhận: "${val}"` : '📝 Đã ghi nhận: (để trống)';
+      ind.textContent = val ? `Đã ghi nhận: "${val}"` : 'Đã ghi nhận: (để trống)';
     }
   }
 
@@ -357,7 +357,7 @@ const SOLO = (function () {
       <div class="solo-topbar">
         <button class="solo-back-btn" onclick="SOLO.backToHome()" title="Về trang chủ">←</button>
         <div style="flex:1">
-          <div class="solo-title">🎮 Solo${room.code ? ' · Phòng ' + esc(room.code) : ''}</div>
+          <div class="solo-title">Solo${room.code ? ' · Phòng ' + esc(room.code) : ''}</div>
           <div class="solo-subtitle">${subtitleFor(room.phase)}</div>
         </div>
       </div>
@@ -377,7 +377,7 @@ const SOLO = (function () {
       countdown: 'Chuẩn bị...',
       question_reading: 'Đọc câu hỏi',
       question_thinking: 'Suy nghĩ — chuông chưa mở',
-      question_buzz: '🔔 Chuông đã mở — giành quyền trả lời!',
+      question_buzz: 'Chuông đã mở — giành quyền trả lời!',
       grading: 'Đang chấm điểm...',
       result: 'Kết quả',
       finished: 'Kết thúc'
@@ -388,7 +388,7 @@ const SOLO = (function () {
   function htmlJoinGate() {
     return `
       <div class="solo-join-gate">
-        <div class="solo-join-gate-emoji">🎮</div>
+        
         <div class="solo-join-gate-title">Bạn được mời vào phòng ${esc(joinGateCode)}</div>
         <div class="solo-hint" style="text-align:center;margin-bottom:18px">Nhập tên để vào chơi cùng mọi người</div>
         <div class="solo-field">
@@ -402,7 +402,7 @@ const SOLO = (function () {
 
   function htmlNotConfigured() {
     return `<div class="solo-card">
-      <div class="solo-card-title">⚠️ Không tìm thấy máy chủ Solo</div>
+      <div class="solo-card-title">Không tìm thấy máy chủ Solo</div>
       <div class="solo-hint">Trang này có vẻ đang được mở trực tiếp từ file (không qua server), nên Solo không tự nhận diện được máy chủ. Hãy tải và chạy máy chủ nhóm (xem <code>local-server/README.md</code>) rồi mở trang qua địa chỉ <code>http://...</code> mà nó in ra.</div>
     </div>`;
   }
@@ -419,7 +419,7 @@ const SOLO = (function () {
     if (!isRealServer) {
       return `
         <div class="solo-card">
-          <div class="solo-card-title">🖥️ Cần chạy máy chủ nhóm trước</div>
+          <div class="solo-card-title">Cần chạy máy chủ nhóm trước</div>
           <div class="solo-hint" style="margin-bottom:10px">Trang này đang chạy từ web tĩnh (không tự tạo/vào phòng được ở đây). Một bạn trong nhóm ("host") tải file chạy sẵn bên dưới — không cần cài Node.js, tải về là chạy được ngay:</div>
           <div class="solo-choice-row">
             <a class="btn btn-outline" style="text-decoration:none;text-align:center" href="https://github.com/phtaVo/olym63/releases/download/v3.0-solo-server/olym63-solo-server-windows.exe" download>⬇️ Windows</a>
@@ -430,7 +430,7 @@ const SOLO = (function () {
           <div class="solo-hint">Chạy xong, cửa sổ hiện ra sẽ in địa chỉ dạng <code>http://localhost:3000</code> — <b>host mở đúng địa chỉ đó</b> (thay cho trang này) để tạo phòng và lấy link mời bạn bè. Bạn bè được mời chỉ cần bấm vào link, không cần làm bước nào ở đây cả.</div>
         </div>
         <div class="solo-card">
-          <div class="solo-card-title">⚡ Tăng tốc</div>
+          <div class="solo-card-title">Tăng tốc</div>
           <div class="solo-hint">Sắp ra mắt trong Solo.</div>
         </div>
       `;
@@ -438,8 +438,8 @@ const SOLO = (function () {
 
     const tabs = `
       <div class="solo-tabs">
-        <button class="solo-tab-btn ${homeTab === 'host' ? 'active' : ''}" onclick="SOLO.setHomeTab('host')">🚀 Tạo phòng mới</button>
-        <button class="solo-tab-btn ${homeTab === 'join' ? 'active' : ''}" onclick="SOLO.setHomeTab('join')">🔗 Vào phòng có sẵn</button>
+        <button class="solo-tab-btn ${homeTab === 'host' ? 'active' : ''}" onclick="SOLO.setHomeTab('host')">Tạo phòng mới</button>
+        <button class="solo-tab-btn ${homeTab === 'join' ? 'active' : ''}" onclick="SOLO.setHomeTab('join')">Vào phòng có sẵn</button>
       </div>`;
 
     let content;
@@ -474,7 +474,7 @@ const SOLO = (function () {
             <div class="solo-choice ${composeSheet === 'khoi_dong' ? 'active' : ''}" onclick="SOLO.setComposeSheet('khoi_dong')">Khởi động chung</div>
             <div class="solo-choice ${composeSheet === 've_dich' ? 'active' : ''}" onclick="SOLO.setComposeSheet('ve_dich')">Về đích</div>
           </div>
-          <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="SOLO.createRoom()">🚀 Tạo phòng thi đấu</button>
+          <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="SOLO.createRoom()">Tạo phòng thi đấu</button>
         </div>
       `;
     }
@@ -484,7 +484,7 @@ const SOLO = (function () {
       ${tabs}
       ${content}
       <div class="solo-card">
-        <div class="solo-card-title">⚡ Tăng tốc</div>
+        <div class="solo-card-title">Tăng tốc</div>
         <div class="solo-hint">Sắp ra mắt trong Solo.</div>
       </div>
     `;
@@ -521,7 +521,7 @@ const SOLO = (function () {
         <div class="solo-player-list">${players || '<div class="solo-hint">Chưa có ai vào phòng.</div>'}</div>
       </div>
       ${isHost
-        ? `<button class="btn btn-primary" style="width:100%" onclick="SOLO.hostStartMatch()">🚀 Vào thi đấu (${room.players.filter(p=>p.connected).length}/${MAXP()})</button>`
+        ? `<button class="btn btn-primary" style="width:100%" onclick="SOLO.hostStartMatch()">Vào thi đấu (${room.players.filter(p=>p.connected).length}/${MAXP()})</button>`
         : `<div class="solo-hint" style="text-align:center">Đang chờ chủ phòng bắt đầu...</div>`}
     `;
   }
@@ -534,7 +534,7 @@ const SOLO = (function () {
     return `
       <div class="solo-buzzer-wrap">
         <button class="solo-buzzer-btn ${room.myReady ? 'claimed' : ''}" ${room.myReady ? 'disabled' : ''} onclick="SOLO.pressReady()">
-          🔔<br>Bấm chuông<br>để bắt đầu thi
+          Bấm chuông<br>để bắt đầu thi
         </button>
         <div class="solo-hint">${readyCount}/${total} người chơi đã sẵn sàng</div>
       </div>
@@ -558,7 +558,7 @@ const SOLO = (function () {
     const inputDisabled = isReading; // chỉ khoá ô nhập lúc đang đọc câu hỏi (Về đích)
     const buzzDisabled = isReading || isThinking || !!room.buzzedUsername;
 
-    const phaseLabel = isReading ? 'Đọc câu hỏi' : isThinking ? 'Suy nghĩ' : isBuzzWindow ? '🔔 Chuông đã mở!' : '';
+    const phaseLabel = isReading ? 'Đọc câu hỏi' : isThinking ? 'Suy nghĩ' : isBuzzWindow ? 'Chuông đã mở!' : '';
     const phaseClass = isReading ? 'reading' : isThinking ? 'reading' : 'answering';
     let meta = `<span class="points-badge ${pc}">+${q.points || 10} điểm</span>`;
     if (phaseLabel) meta += `<span class="phase-badge ${phaseClass}">${phaseLabel}</span>`;
@@ -575,11 +575,11 @@ const SOLO = (function () {
       <div class="solo-question-box"><div class="solo-question-text">${esc(q.question || '...')}</div></div>
 
       ${isGrading
-        ? `<div class="solo-hint" style="text-align:center">🤔 Đang chấm điểm cho <b>${esc(room.buzzedUsername)}</b>...</div>`
+        ? `<div class="solo-hint" style="text-align:center">Đang chấm điểm cho <b>${esc(room.buzzedUsername)}</b>...</div>`
         : `
       <div class="solo-buzzer-wrap" style="padding-top:6px">
         <button class="solo-buzzer-btn ${room.buzzedUsername ? 'claimed' : ''}" ${buzzDisabled ? 'disabled' : ''} onclick="SOLO.pressBuzz()">
-          🔔<br>${room.buzzedUsername ? esc(room.buzzedUsername) + '<br>đã giành!' : (isBuzzWindow ? 'Giành<br>chuông' : 'Chuông<br>chưa mở')}
+          ${room.buzzedUsername ? esc(room.buzzedUsername) + '<br>đã giành!' : (isBuzzWindow ? 'Giành<br>chuông' : 'Chuông<br>chưa mở')}
         </button>
       </div>
       <div class="solo-field">
@@ -602,8 +602,8 @@ const SOLO = (function () {
     if (r.username) {
       bannerClass = r.correct ? 'correct' : 'wrong';
       bannerText = r.correct
-        ? `✅ ${esc(r.username)} trả lời đúng! +${r.points} điểm`
-        : `❌ ${esc(r.username)} trả lời sai. Đáp án đúng: ${esc(r.correctAnswer)}`;
+        ? `${esc(r.username)} trả lời đúng! +${r.points} điểm`
+        : `${esc(r.username)} trả lời sai. Đáp án đúng: ${esc(r.correctAnswer)}`;
     }
     const players = [...room.players].sort((a, b) => b.score - a.score).map(p => renderPlayerRow(p)).join('');
     return `
@@ -618,14 +618,14 @@ const SOLO = (function () {
     const players = room.finalPlayers || [];
     const rows = players.map((p, i) => `
       <div class="solo-leaderboard-row">
-        <div class="solo-leaderboard-rank">${i === 0 ? '🏆' : (i + 1)}</div>
+        <div class="solo-leaderboard-rank">${(i + 1)}</div>
         <div class="avatar-fallback" style="width:32px;height:32px;font-size:14px">${esc((p.username||'?').charAt(0).toUpperCase())}</div>
         <div class="solo-player-name">${esc(p.username)}</div>
         <div class="solo-player-score">${p.score || 0}đ</div>
       </div>`).join('');
     return `
       <div class="solo-card">
-        <div class="solo-card-title">🏆 Kết quả chung cuộc</div>
+        <div class="solo-card-title">Kết quả chung cuộc</div>
         ${rows}
       </div>
       <button class="btn btn-primary" style="width:100%" onclick="SOLO.playAgain()">Chơi ván mới</button>
