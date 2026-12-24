@@ -143,6 +143,7 @@ function showScreen(id) {
   el.classList.remove('hidden');
   if (id === 'home-screen') { try { PORTAL.renderPractice(); } catch (e) {} }
   try { PORTAL.onScreen(id); } catch (e) {}
+  try { BGART.on(id); } catch (e) {}
   try { VOICE.onScreen(id); } catch (e) {}
 }
 function goHome() {
@@ -647,26 +648,13 @@ function mountVideo(url, opts) {
 // CHẤM ĐIỂM (thay cho verifyAnswer / checkWithGeminiAdvanced phía server)
 // ============================================================
 function exactMatch(u, c) { return u.trim().toLowerCase() === c.trim().toLowerCase(); }
-
-function normalizeStr(s) {
-  if (!s) return '';
-  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\s]/g,'').replace(/\s+/g,' ').trim();
+function simpleCompare(u, c) { return MATCH.check(u, c); }   // so khớp đủ cả cụm, xem js/match.js
+function localResult(userAnswer, correctAnswer) {
+  const empty = !userAnswer || !userAnswer.trim();
+  const ok = !empty && MATCH.check(userAnswer, correctAnswer);
+  return { correct: ok, verdict: ok ? 'Đúng' : 'Sai', explanation: ok ? '' : (empty ? 'Không có câu trả lời' : 'Không khớp đáp án'), method: 'local' };
 }
-
-function simpleCompare(u, c) {
-  const nu = normalizeStr(u), nc = normalizeStr(c);
-  // Nếu sau khi chuẩn hóa (bỏ ký tự đặc biệt/emoji) mà rỗng -> không có nội dung
-  // để so sánh, luôn coi là SAI. Đây là lỗi gốc khiến gõ bậy (vd "=))", "!!!", "...")
-  // bị chấm đúng, vì "abc".includes("") luôn trả về true trong JavaScript.
-  if (!nu || !nc) return false;
-  if (nu === nc) return true;
-  // Chỉ áp dụng kiểu so khớp "chứa nhau" khi cả hai chuỗi đủ dài (>= 3 ký tự),
-  // tránh trường hợp đáp án ngắn (vd "1", "có") bị khớp bậy chỉ vì tình cờ
-  // xuất hiện đâu đó trong một câu trả lời dài không liên quan.
-  if (nu.length >= 3 && nc.length >= 3 && (nu.includes(nc) || nc.includes(nu))) return true;
-  const words = nc.split(' ').filter(w => w.length > 2);
-  return words.length > 0 && words.filter(w => nu.includes(w)).length / words.length >= 0.7;
-}
+const isQuickMode = m => m === 'khoi_dong' || m === 'xuat_phat';   // chấm tại máy, không gọi AI
 
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
@@ -702,7 +690,7 @@ async function callGemini(prompt, maxTokens, temperature, model) {
 
 async function checkWithGeminiAdvanced(questionText, userAnswer, correctAnswer) {
   try {
-    const prompt = 'Bạn là giám khảo Olympia. Chấm câu trả lời theo 3 mức: "Đúng", "Chưa hoàn toàn chính xác", "Sai".\n\nCHỈ TRẢ VỀ ĐÚNG ĐỊNH DẠNG SAU:\n\nKết luận: [Đúng/Chưa hoàn toàn chính xác/Sai]\nGiải thích: [một câu ngắn gọn]\n\nCâu hỏi: ' + questionText + '\nĐáp án đúng: ' + correctAnswer + '\nCâu trả lời của thí sinh: ' + userAnswer;
+    const prompt = 'Bạn là giám khảo Olympia. Chấm câu trả lời theo 3 mức: "Đúng", "Chưa hoàn toàn chính xác", "Sai".\n\nCHỈ TRẢ VỀ ĐÚNG ĐỊNH DẠNG SAU:\n\nKết luận: [Đúng/Chưa hoàn toàn chính xác/Sai]\nGiải thích: [một câu ngắn gọn]\n\nLưu ý: chỉ nêu một phần đáp án (ví dụ thiếu chữ trong tên riêng) thì chấm Sai.\n\nCâu hỏi: ' + questionText + '\nĐáp án đúng: ' + correctAnswer + '\nCâu trả lời của thí sinh: ' + userAnswer;
     const text = await callGemini(prompt, 150, 0, CONFIG.GEMINI_GRADING_MODEL);
     let verdict = 'Sai', explanation = 'Không xác định';
     const vm = text.match(/Kết luận:\s*(Đúng|Chưa hoàn toàn chính xác|Sai)/);
@@ -715,14 +703,7 @@ async function checkWithGeminiAdvanced(questionText, userAnswer, correctAnswer) 
   }
 }
 
-function fallbackGrading(questionText, userAnswer, correctAnswer) {
-  if (simpleCompare(userAnswer, correctAnswer)) return { correct: true, verdict: 'Đúng', explanation: 'Câu trả lời đúng (hệ thống)', method: 'fallback' };
-  const kw = correctAnswer.toLowerCase().split(/[\s,;]+/).filter(w => w.length > 2);
-  const r = kw.length > 0 ? kw.filter(k => userAnswer.toLowerCase().includes(k)).length / kw.length : 0;
-  if (r >= 0.7) return { correct: true,  verdict: 'Đúng', explanation: 'Đúng ' + Math.round(r*100) + '% từ khóa.', method: 'fallback' };
-  if (r >= 0.4) return { correct: false, verdict: 'Chưa hoàn toàn chính xác', explanation: 'Chỉ đúng ' + Math.round(r*100) + '% nội dung.', method: 'fallback' };
-  return { correct: false, verdict: 'Sai', explanation: 'Câu trả lời không đúng với đáp án.', method: 'fallback' };
-}
+function fallbackGrading(questionText, userAnswer, correctAnswer) { return localResult(userAnswer, correctAnswer); }
 
 async function verifyAnswer({ question, userAnswer, correctAnswer }) {
   if (!userAnswer || userAnswer.trim() === '') return { correct: false, verdict: 'Sai', explanation: 'Thí sinh không đưa ra câu trả lời.', method: 'empty' };
@@ -732,15 +713,9 @@ async function verifyAnswer({ question, userAnswer, correctAnswer }) {
   catch (e) { return { correct: false, verdict: 'Sai', explanation: 'Lỗi hệ thống chấm điểm.', method: 'fallback' }; }
 }
 
-// Chấm lại chỉ bằng so khớp cục bộ (không gọi AI) — dùng khi người chơi bấm "Bỏ qua chấm lại"
-function regradeLocal(answers, questions) {
-  return answers.map((a, i) => {
-    if (!a.userAnswer || a.userAnswer.trim() === '') return Object.assign({}, a, { verdict: 'Sai', explanation: 'Không có câu trả lời', correct: false });
-    if (exactMatch(a.userAnswer, a.correctAnswer)) return Object.assign({}, a, { verdict: 'Đúng', explanation: 'Câu trả lời chính xác tuyệt đối.', correct: true });
-    if (simpleCompare(a.userAnswer, a.correctAnswer)) return Object.assign({}, a, { verdict: 'Đúng', explanation: 'Câu trả lời đúng về mặt nội dung.', correct: true });
-    const r = fallbackGrading((questions[i] || {}).question, a.userAnswer, a.correctAnswer);
-    return Object.assign({}, a, { verdict: r.verdict, explanation: r.explanation, correct: r.correct });
-  });
+// Chấm lại chỉ bằng so khớp cục bộ (không gọi AI)
+function regradeLocal(answers) {
+  return answers.map(a => Object.assign({}, a, localResult(a.userAnswer, a.correctAnswer)));
 }
 async function regradeAnswers(answers, questions) {
   const out = [];
@@ -1049,17 +1024,12 @@ function handleKhoiDongAnswer() {
     entry.correct = false;
     flashQuickFeedback(false, '');
   } else {
-    ok = (userAnswer.toLowerCase() === q.answer.trim().toLowerCase());
+    Object.assign(entry, localResult(userAnswer, q.answer));
+    ok = entry.correct;
     if (ok) STATE.score += 10;
     flashQuickFeedback(ok, userAnswer);
-
-    gradeAnswerAsync(entry, (correct) => {
-      entry.correct = correct;
-      if (!ok && correct) { STATE.score += 10; updateScoreUI(true); }
-      else if (ok && !correct) { STATE.score -= 10; updateScoreUI(false); }
-    });
   }
-  updateScoreUI(false);
+  updateScoreUI(ok);
 
   // Âm thanh đúng/sai + đáp án chữ nhỏ phía trên ô nhập (hiện 3 giây rồi ẩn); câu kế tiếp hiện ngay, không chờ
   AUDIO.playSFX(ok);
@@ -1080,8 +1050,7 @@ function endKhoiDong() {
   STATE.kdDone = true; hideKdHint();
   clearAllTimers(); AUDIO.stopAll();
   document.getElementById('answer-input').disabled = true;
-  showFeedback('info', 'Đang chấm điểm...');
-  setTimeout(() => showResults(), 1500);
+  setTimeout(() => showResults(), 600);
 }
 
 // ============================================================
@@ -1678,14 +1647,16 @@ function closeGeminiModal() {
 // ============================================================
 function showResults() {
   clearAllTimers(); AUDIO.stopAll();
-  showFeedback('info', 'Đang chấm lại...');
+  if (!isQuickMode(STATE.mode)) showFeedback('info', 'Đang chấm lại...');
 
   // VCNV đã chấm cục bộ (không dùng AI) nên không chấm lại bằng Gemini
-  const baseRegrade = STATE.mode === 'vcnv' ? Promise.resolve(STATE.answers) : regradeAnswers(STATE.answers, STATE.questions);
+  const baseRegrade = STATE.mode === 'vcnv' ? Promise.resolve(STATE.answers)
+    : isQuickMode(STATE.mode) ? Promise.resolve(regradeLocal(STATE.answers))
+    : regradeAnswers(STATE.answers, STATE.questions);
   // Nút "Bỏ qua chấm lại": hiện kết quả ngay, chấm bằng so khớp cục bộ, không đợi AI
   let skipped = false;
   const skipP = new Promise(res => { window._skipRegrade = () => { skipped = true; res(regradeLocal(STATE.answers, STATE.questions)); }; });
-  if (STATE.mode !== 'vcnv') {
+  if (STATE.mode !== 'vcnv' && !isQuickMode(STATE.mode)) {
     const fb = document.getElementById('feedback-bar');
     if (fb) { fb.className = 'feedback-bar info'; fb.innerHTML = 'Đang chấm lại... <button type="button" class="skip-regrade-btn" onclick="window._skipRegrade && window._skipRegrade()">Bỏ qua chấm lại</button>'; }
   }

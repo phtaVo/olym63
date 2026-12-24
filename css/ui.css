@@ -1022,3 +1022,30 @@ html.bigtext #game-screen .question-text{zoom:1.2}
   #game-screen .answer-input{height:74px}
   .answer-zone .star-hope-btn{min-height:46px;padding:9px 26px}
 }
+
+/* ===================== Nền tranh trừu tượng chuyển động ===================== */
+#bg-art{position:fixed;inset:0;z-index:9;overflow:hidden;pointer-events:none;background:var(--bg);color:var(--accent);--ink:.28;--blob:var(--c2);--blob2:var(--sun-deep);--blobA:20%}
+#bg-art[hidden]{display:none}
+#bg-art[data-tone=hero]{background:var(--hero-bg);color:#fff;--ink:.22;--blobA:42%;--blob:var(--c2);--blob2:var(--sun)}
+html[data-accent=rainbow] #bg-art[data-tone=hero]{background-size:300% 300%;animation:rainbowFlow 12s ease infinite}
+#bg-art[data-tone=stage]{background:var(--stage);color:#fff;--ink:.09;--blobA:30%}
+.screen:not(#intro-screen):not(#loading-overlay){background:transparent!important}
+#bg-art .blob{position:absolute;width:62vmax;height:62vmax;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--blob) var(--blobA),transparent),transparent);animation:drift1 17s ease-in-out infinite alternate}
+#bg-art .b1{left:-22vmax;top:-20vmax}
+#bg-art .b2{right:-24vmax;top:8vh;--blob:var(--blob2);animation:drift2 21s ease-in-out infinite alternate}
+#bg-art .b3{left:24vw;bottom:-38vmax;animation:drift3 19s ease-in-out infinite alternate}
+#bg-art .orbit{position:absolute;border-radius:50%;border:2px dashed currentColor;opacity:var(--ink);animation:turn 70s linear infinite}
+#bg-art .o1{width:46vmax;height:46vmax;right:-18vmax;bottom:-20vmax}
+#bg-art .o2{width:30vmax;height:30vmax;left:-12vmax;top:22vh;animation-direction:reverse;animation-duration:55s}
+#bg-art .orbit::after{content:'';position:absolute;left:50%;top:-9px;width:16px;height:16px;border-radius:50%;background:currentColor}
+#bg-art .obj{position:absolute;width:var(--s);height:var(--s);opacity:var(--ink);transform:translate(calc(var(--px,0) * var(--depth) * -18px),calc(var(--py,0) * var(--depth) * -18px));transition:transform .5s ease-out}
+#bg-art .obj svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#bg-art .m-a{animation:fa ease-in-out infinite}#bg-art .m-b{animation:fb ease-in-out infinite}#bg-art .m-c{animation:fc ease-in-out infinite}#bg-art .m-spin{animation:turn linear infinite}
+@keyframes drift1{to{transform:translate(22vw,18vh) scale(1.25)}}
+@keyframes drift2{to{transform:translate(-20vw,26vh) scale(.8)}}
+@keyframes drift3{to{transform:translate(-18vw,-20vh) scale(1.3)}}
+@keyframes turn{to{rotate:360deg}}
+@keyframes fa{50%{transform:translate(14px,-34px) rotate(12deg)}}
+@keyframes fb{50%{transform:translate(-22px,26px) rotate(-14deg) scale(1.18)}}
+@keyframes fc{50%{transform:translate(30px,10px) scale(.75) rotate(20deg)}}
+@media(max-width:640px){#bg-art .obj{width:calc(var(--s) * .6);height:calc(var(--s) * .6)}}

@@ -49,10 +49,12 @@ Mở file `js/config.js` và điền:
 olympia-web/
 ├── index.html          # Trang chính
 ├── css/
+│   ├── themes.css      # Màu chủ đề
 │   ├── ui.css          # Giao diện chính (header, trang chủ, màn thi, kết quả...)
 │   └── pages.css       # Giao diện các trang quản trị riêng
 ├── js/
 │   ├── config.js        # Sửa API key + Spreadsheet ID ở đây
+│   ├── match.js         # So đáp án tại máy (đáp án nhiều cách viết: ngăn bằng " / ")
 │   └── app.js            # Logic game (đã port từ Code.gs)
 └── assets/               # (tự tạo) logo.png, favicon.png của bạn
 ```
