@@ -146,7 +146,7 @@ function showScreen(id) {
   try { VOICE.onScreen(id); } catch (e) {}
 }
 function goHome() {
-  STATE.runId++; clearAllTimers(); AUDIO.stopAll(); clearMedia();
+  STATE.runId++; clearAllTimers(); AUDIO.stopAll(); stopCountdownSound(); clearMedia();
   if (_introProgressTimer) { clearInterval(_introProgressTimer); _introProgressTimer = null; }
   showScreen('home-screen');
 }
@@ -183,38 +183,98 @@ const INTRO_FACTS = [
   'Tháp Eiffel được hoàn thành năm 1889 tại Paris, dựng cho Triển lãm Thế giới.',
   'Big Ben thật ra là tên của chiếc chuông lớn, tháp đồng hồ có tên là Tháp Elizabeth.',
   'Đấu trường Colosseum ở Rome được khánh thành năm 80 sau Công nguyên.',
-  'Cột cờ Hà Nội được xây năm 1812 dưới triều Gia Long.'
+  'Cột cờ Hà Nội được xây năm 1812 dưới triều Gia Long.',
+  'Nước nở ra khi đóng băng, vì vậy băng nổi trên mặt nước.',
+  'Ánh sáng từ Mặt Trời mất khoảng 8 phút 20 giây để đến Trái Đất.',
+  'Fansipan là đỉnh núi cao nhất Việt Nam.',
+  'Sao Kim là hành tinh nóng nhất trong Hệ Mặt Trời.',
+  'Bạch tuộc có ba trái tim.'
 ];
-function showIntroScreen(mode, audioEl, onDone) {
-  document.getElementById('intro-fact-text').textContent = INTRO_FACTS[Math.floor(Math.random() * INTRO_FACTS.length)];
-  const cfg = INTRO_CONFIG[mode] || { title: mode, subtitle: '' };
-  document.getElementById('intro-title').textContent    = cfg.title;
-  document.getElementById('intro-subtitle').textContent = cfg.subtitle;
 
+// Mỗi chữ cái một thẻ để chạy hiệu ứng lần lượt (giữ nguyên từng từ khi xuống dòng)
+function splitTitle(el, text) {
+  let i = 0; el.textContent = '';
+  el.setAttribute('aria-label', text);
+  text.split(' ').forEach((word, w) => {
+    if (w) el.appendChild(document.createTextNode(' '));
+    const wd = document.createElement('span'); wd.className = 'wd';
+    for (const ch of word) { const c = document.createElement('span'); c.className = 'ch'; c.style.setProperty('--i', i++); c.textContent = ch; wd.appendChild(c); }
+    el.appendChild(wd);
+  });
+}
+
+function prepareIntro(mode) {
+  const cfg = INTRO_CONFIG[mode] || { title: mode, subtitle: '' };
+  splitTitle(document.getElementById('intro-title'), cfg.title);
+  document.getElementById('intro-subtitle').textContent = cfg.subtitle;
+  document.getElementById('intro-pill').textContent = cfg.title;
+}
+
+function showIntroScreen(mode, audioEl, onDone) {
+  const run = STATE.runId;
+  let finished = false;
+  const done = () => { if (finished || run !== STATE.runId) return; finished = true; onDone(); };
+  document.getElementById('intro-fact-text').textContent = INTRO_FACTS[Math.floor(Math.random() * INTRO_FACTS.length)];
+  prepareIntro(mode);
+  document.getElementById('intro-screen').classList.remove('counting');
   const fill = document.getElementById('intro-progress-fill');
   fill.style.transition = 'none'; fill.style.width = '0%';
   showScreen('intro-screen');
+  if (_introProgressTimer) { clearInterval(_introProgressTimer); _introProgressTimer = null; }
 
-  if (!audioEl || !audioEl.src || audioEl.src === window.location.href) {
-    setTimeout(onDone, 2500); return;
-  }
+  const fallback = () => {
+    void fill.offsetWidth;
+    fill.style.transition = 'width 3s linear'; fill.style.width = '100%';
+    setTimeout(done, 3100);
+  };
+  if (!audioEl || !audioEl.src || audioEl.src === window.location.href) { fallback(); return; }
 
-  audioEl.currentTime = 0; audioEl.onended = null;
-  audioEl.play().catch(() => { setTimeout(onDone, 2500); });
-
+  audioEl.currentTime = 0;
   audioEl.onended = () => {
     audioEl.onended = null;
     if (_introProgressTimer) { clearInterval(_introProgressTimer); _introProgressTimer = null; }
     fill.style.transition = 'width 0.3s ease'; fill.style.width = '100%';
-    setTimeout(onDone, 300);
+    setTimeout(done, 300);
   };
+  audioEl.play().catch(() => { audioEl.onended = null; fallback(); });
 
-  if (_introProgressTimer) clearInterval(_introProgressTimer);
   _introProgressTimer = setInterval(() => {
     if (!audioEl.duration || audioEl.paused) return;
-    fill.style.transition = 'none';
+    fill.style.transition = 'width 0.12s linear';
     fill.style.width = Math.min((audioEl.currentTime / audioEl.duration) * 100, 100) + '%';
   }, 100);
+}
+
+// Đếm ngược 3 giây trước khi vào phần thi
+function showCountdown(mode, onDone) {
+  const run = STATE.runId;
+  const scr = document.getElementById('intro-screen');
+  const num = document.getElementById('intro-count-num');
+  prepareIntro(mode);
+  scr.classList.remove('counting'); void scr.offsetWidth; scr.classList.add('counting');
+  showScreen('intro-screen');
+  const snd = document.getElementById('audio-countdown');
+  if (snd) { snd.currentTime = 0; snd.play().catch(() => {}); }
+  let n = 3;
+  const tick = () => {
+    if (run !== STATE.runId) return;
+    if (n === 0) { onDone(); return; }
+    num.textContent = n--;
+    num.classList.remove('tick'); void num.offsetWidth; num.classList.add('tick');
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+
+function stopCountdownSound() {
+  const snd = document.getElementById('audio-countdown');
+  if (snd) { snd.pause(); snd.currentTime = 0; }
+}
+
+function toggleSound() {
+  const off = !document.documentElement.classList.contains('muted');
+  document.documentElement.classList.toggle('muted', off);
+  document.querySelectorAll('audio, video').forEach(a => { a.muted = off; });
 }
 
 // ============================================================
@@ -853,7 +913,9 @@ function onQuestionsLoaded(result) {
   if (!introEnabled) { beginMode(); return; }
 
   const introAudio = (STATE.mode === 'khoi_dong' || STATE.mode === 'xuat_phat') ? AUDIO.introKD : (STATE.mode === 've_dich' ? AUDIO.introVD : null);
-  showIntroScreen(STATE.mode, introAudio, beginMode);
+  const mode = STATE.mode;
+  // Về Đích đếm ngược sau khi chọn gói câu hỏi, các phần khác đếm ngay sau màn giới thiệu
+  showIntroScreen(mode, introAudio, mode === 've_dich' ? beginMode : () => showCountdown(mode, beginMode));
 }
 
 // Sau màn giới thiệu: vào thẳng phần thi (Về Đích thì qua màn chọn gói câu hỏi trước)
@@ -882,8 +944,8 @@ function setupGameUI() {
 
   const starBtn = document.getElementById('star-hope-btn');
   if (mode === 've_dich') {
-    starBtn.style.display = 'block'; starBtn.classList.remove('active', 'used');
-    starBtn.innerHTML = '<span class="star-hope-icon">' + IC('star') + '</span>Ngôi sao<br>hy vọng';
+    starBtn.style.display = 'inline-flex'; starBtn.classList.remove('active', 'used');
+    starBtn.innerHTML = '<span class="star-hope-icon">' + IC('star') + '</span>Ngôi sao hy vọng';
   } else { starBtn.style.display = 'none'; }
 
   const input = document.getElementById('answer-input');
@@ -1231,8 +1293,13 @@ function confirmVeDichPick() {
   STATE.currentIndex = 0; STATE.score = 0; STATE.answers = [];
   STATE.starHope = false; STATE.starHopeUsed = false;
 
-  // Vừa phát âm thanh mở câu hỏi, vừa chuyển sang màn hình thi; hết âm thanh thì bắt đầu
   AUDIO.stopAll();
+  if (introEnabled) showCountdown('ve_dich', openVeDichStage);
+  else openVeDichStage();
+}
+
+function openVeDichStage() {
+  // Vừa phát âm thanh mở câu hỏi, vừa chuyển sang màn hình thi; hết âm thanh thì bắt đầu
   setupGameUI();
   showScreen('game-screen');
   document.getElementById('question-meta').innerHTML = '';
@@ -1558,10 +1625,10 @@ function updateStarBtn() {
   }
   if (STATE.starHope) {
     btn.classList.add('active'); btn.classList.remove('used');
-    btn.innerHTML = '<span class="star-hope-icon">' + IC('star') + '</span>Ngôi sao<br><strong>BẬT</strong>';
+    btn.innerHTML = '<span class="star-hope-icon">' + IC('star') + '</span>Ngôi sao <strong>BẬT</strong>';
   } else {
     btn.classList.remove('active', 'used');
-    btn.innerHTML = '<span class="star-hope-icon">' + IC('star') + '</span>Ngôi sao<br>hy vọng';
+    btn.innerHTML = '<span class="star-hope-icon">' + IC('star') + '</span>Ngôi sao hy vọng';
   }
 }
 

@@ -1,0 +1,68 @@
+/* Toàn bộ màu được suy ra từ 3 màu --c0 (đậm), --c1 (nhấn), --c2 (sáng) do js/themes.js đặt */
+html:root{
+  --c0:#08395f;--c1:#0369a1;--c2:#0284c7;
+  --brand:var(--c0);
+  --brand-deep:color-mix(in srgb,var(--c0) 82%,#000);
+  --brand-raised:color-mix(in srgb,var(--c0) 74%,var(--c1));
+  --pond:color-mix(in srgb,var(--c0) 62%,#000);
+  --hi:color-mix(in srgb,var(--c1) 80%,var(--c2));
+  --accent:var(--c1);
+  --accent-dark:color-mix(in srgb,var(--c1) 82%,#000);
+  --accent-light:color-mix(in srgb,var(--c1) 78%,#fff);
+  --accent-soft:color-mix(in srgb,var(--c1) 12%,transparent);
+  --em:var(--c1);
+  --leaf:var(--c2);
+  --mint:color-mix(in srgb,var(--c2) 17%,#fff);
+  --mint-soft:color-mix(in srgb,var(--c2) 5%,#fff);
+  --line-mint:color-mix(in srgb,var(--c2) 30%,#fff);
+  --bg:color-mix(in srgb,var(--c1) 7%,#fff);
+  --bg3:color-mix(in srgb,var(--c1) 6%,#fff);
+  --border:color-mix(in srgb,var(--c1) 15%,#fff);
+  --line:var(--border);
+  --hover:var(--bg3);
+  --stage:color-mix(in srgb,var(--c0) 40%,#02060a);
+  --stage-2:color-mix(in srgb,var(--c0) 76%,#02060a);
+  --hero-bg:linear-gradient(180deg,var(--hi),var(--brand-deep));
+}
+html body[data-mode=dark]{
+  --accent:color-mix(in srgb,var(--c2) 68%,#fff);
+  --accent-dark:color-mix(in srgb,var(--c2) 80%,#fff);
+  --accent-light:color-mix(in srgb,var(--c2) 52%,#fff);
+  --accent-soft:color-mix(in srgb,var(--c2) 20%,transparent);
+  --em:var(--accent);
+  --mint:color-mix(in srgb,var(--c0) 45%,#14181d);
+  --mint-soft:color-mix(in srgb,var(--c0) 25%,#14181d);
+  --line-mint:color-mix(in srgb,var(--c0) 40%,#3a4149);
+  --bg:color-mix(in srgb,var(--c0) 14%,#0b0d10);
+  --bg2:color-mix(in srgb,var(--c0) 16%,#14181d);
+  --surface:var(--bg2);
+  --bg3:color-mix(in srgb,var(--c0) 22%,#1a1f25);
+  --border:color-mix(in srgb,var(--c0) 30%,#30363d);
+  --line:var(--border);
+  --glass:var(--bg2);--glass-strong:var(--bg3);
+}
+@media(prefers-color-scheme:dark){
+  /* các trang quản trị riêng (pages.css) */
+  html:root:not([data-theme=light]) body:not([data-mode]){
+    --bg:color-mix(in srgb,var(--c0) 14%,#0b0d10);--card:color-mix(in srgb,var(--c0) 16%,#14181d);
+    --line:color-mix(in srgb,var(--c0) 30%,#30363d);--hover:color-mix(in srgb,var(--c0) 22%,#1a1f25);
+  }
+}
+
+/* Cầu vồng: phối nhiều màu chuyển động trên các mảng lớn */
+html[data-accent=rainbow]{--hero-bg:linear-gradient(120deg,#9f1239,#b8430a,#8a6a04,#13703a,#045d8c,#5b21b6,#9f1239)}
+html[data-accent=rainbow] :is(#home-screen.pg,#src-pick-screen,#vd-pick-screen,#login-screen,.slide,.score-hero,.banner,.mode-hero,.mode-art,.arena,.lb-topbar,.profile-topbar,.admin-topbar,.btn-primary){
+  background-image:var(--hero-bg);background-size:300% 300%;animation:rainbowFlow 12s ease infinite;
+}
+html[data-accent=rainbow] .timeline-fill,html[data-accent=rainbow] .intro-progress-fill{background:linear-gradient(90deg,#e11d48,#f97316,#eab308,#16a34a,#0284c7,#7c3aed)}
+@keyframes rainbowFlow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+
+/* Bảng chọn màu */
+#theme-pop{position:fixed;top:78px;right:14px;z-index:1200;width:min(330px,calc(100vw - 28px));padding:16px;border-radius:20px;background:var(--surface,var(--card,#fff));color:var(--text,#101814);border:1px solid var(--border,#ddd);box-shadow:0 18px 44px rgba(0,0,0,.3);animation:popIn .28s cubic-bezier(.22,1.4,.36,1)}
+.theme-title{font-weight:800;margin-bottom:10px}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.theme-dot{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;border:2px solid var(--border,#ddd);background:none;color:inherit;font:700 13px/1.2 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s}
+.theme-dot:hover{transform:scale(1.04)}
+.theme-dot[aria-pressed=true]{border-color:var(--accent)}
+.theme-dot i{flex:none;width:24px;height:24px;border-radius:50%}
+@keyframes popIn{from{opacity:0;transform:scale(.85) translateY(-8px)}}

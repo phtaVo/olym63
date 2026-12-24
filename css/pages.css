@@ -10,6 +10,6 @@ h1,h2,h3{font-family:Inter,system-ui,sans-serif!important}
 header,.topbar{background:var(--card)!important;box-shadow:0 0 8px rgba(0,0,0,.1);border:0!important;backdrop-filter:none!important}
 .card{border-radius:24px;box-shadow:var(--sh);backdrop-filter:none!important}
 .btn,button.pri{border-radius:10px!important;font-weight:700}
-.btn.p,button.pri,#submit-btn,.card>button{background:#047857!important;color:#fff!important;border-color:#047857!important}
+.btn.p,button.pri,#submit-btn,.card>button{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
 input,select,textarea{border-radius:12px}
 .topbar .btn:not(.p),.side,.topbar .chip{background:var(--card);color:var(--text)}

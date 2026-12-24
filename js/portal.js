@@ -91,7 +91,7 @@ const PORTAL = (() => {
   function applyLook() {
     const dark = ls.get('olym63_mode') === 'dark';
     document.body.setAttribute('data-mode', dark ? 'dark' : 'light');
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#0b1511' : '#edf5ef';
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#0b0d10' : getComputedStyle(document.documentElement).getPropertyValue('--c0').trim();
   }
   function setMode(v) { ls.set('olym63_mode', v); applyLook(); renderNavRight(); }
 
@@ -114,6 +114,7 @@ const PORTAL = (() => {
   function renderNavRight() {
     const el = $('nav-right'); if (!el) return; const u = userObj(); const dark = document.body.getAttribute('data-mode') === 'dark';
     el.innerHTML = `
+      <button class="nav-ico" data-theme-toggle onclick="THEME.open()" title="Màu chủ đề" aria-label="Màu chủ đề"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg></button>
       <button class="nav-ico" onclick="PORTAL.setMode('${dark ? 'light' : 'dark'}')" title="${dark ? 'Chế độ sáng' : 'Chế độ tối'}">${IC(dark ? 'sun' : 'moon')}</button>
       ${u && u.role === 'admin' ? `<button class="nav-ico" onclick="window.open('admin-content.html','_blank')" title="Duyệt cửa hàng và đăng tin tức">${IC('store')}</button><button class="nav-ico" onclick="AUTH.openAdmin()" title="Quản trị">${IC('shield')}</button>` : ''}
       ${u ? `<div style="position:relative"><button class="nav-user" onclick="PORTAL.togglePop('user')"><span class="nm"><b>Hi, ${esc(String(u.full_name || u.username).trim().split(/\s+/).pop())}</b><small>Chuỗi ${DASH.streak().cur} ngày</small></span><span id="sidenav-avatar-slot"></span></button><div id="pop-user"></div></div>` : ''}`;

@@ -21,7 +21,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="css/ui.css?v=1">
+<link rel="stylesheet" href="css/ui.css?v=2">
+<link rel="stylesheet" href="css/themes.css?v=1">
+<script src="js/themes.js?v=1"></script>
 </head>
 <body data-mode="light">
 
@@ -51,11 +53,32 @@
 
 <!-- ==================== INTRO ==================== -->
 <div id="intro-screen" class="screen hidden">
-  <div class="intro-ready">Hãy chuẩn bị</div>
-  <div class="intro-ring" aria-hidden="true"></div>
-  <div><div class="intro-title" id="intro-title">Khởi Động</div><div class="intro-subtitle" id="intro-subtitle">Phần Thi Khởi Động</div></div>
-  <div class="intro-fact"><b>Bạn có biết?</b><span id="intro-fact-text"></span></div>
-  <div class="intro-progress-wrap"><div class="intro-progress-fill" id="intro-progress-fill" style="width:0%"></div></div>
+  <div class="intro-bg" aria-hidden="true"></div>
+  <div class="intro-glow" aria-hidden="true"></div>
+  <div class="intro-top">
+    <button class="round-btn" onclick="goHome()" aria-label="Thoát"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <img class="intro-logo" src="assets/logo.png?v=2" alt="Olym63">
+    <div class="intro-pill" id="intro-pill">Khởi Động</div>
+    <div class="intro-tools">
+      <button class="round-btn" onclick="document.documentElement.classList.toggle('bigtext')" aria-label="Đổi cỡ chữ">Aa</button>
+      <button class="round-btn" id="intro-sound" onclick="toggleSound()" aria-label="Bật hoặc tắt âm thanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    </div>
+  </div>
+  <div class="intro-load">
+    <div class="intro-head"><div class="intro-title" id="intro-title">Khởi Động</div><div class="intro-subtitle" id="intro-subtitle">Phần Thi Khởi Động</div></div>
+    <div class="intro-side">
+      <div class="intro-fact"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>Bạn có biết?</b><span id="intro-fact-text"></span></div>
+      <div class="intro-loading"><i></i>Đang tải dữ liệu...</div>
+      <div class="intro-progress-wrap"><div class="intro-progress-fill" id="intro-progress-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="intro-count">
+    <div class="intro-ready">Hãy chuẩn bị</div>
+    <div class="count-ring">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56"/><circle class="run" cx="60" cy="60" r="56" pathLength="100"/></svg>
+      <div class="count-num" id="intro-count-num">3</div>
+    </div>
+  </div>
 </div>
 
 <!-- ==================== GAME SCREEN ==================== -->
@@ -72,7 +95,6 @@
         <div class="score-panel">
           <div class="score-label">Điểm</div>
           <div class="score-number" id="score-display">0</div>
-          <button class="star-hope-btn" id="star-hope-btn" onclick="toggleStarHope()" style="display:none;">Ngôi sao hy vọng</button>
         </div>
         <div class="qc"><div class="qc-label">Câu</div><div class="game-q-counter" id="q-counter">1/12</div></div>
       </div>
@@ -85,6 +107,7 @@
       <div class="timeline-bar"><div class="timeline-fill" id="timeline-fill"></div></div>
     </div>
     <div class="answer-zone">
+      <button class="star-hope-btn" id="star-hope-btn" onclick="toggleStarHope()" style="display:none;">Ngôi sao hy vọng</button>
       <div class="input-wrapper">
         <input type="text" class="answer-input" id="answer-input" placeholder="Nhập câu trả lời..." autocomplete="off" spellcheck="false"/>
         <span class="input-hint">Enter ↵</span>
@@ -180,6 +203,7 @@
 <div class="toast" id="toast"></div>
 
 <!-- ==================== AUDIO ==================== -->
+<audio id="audio-countdown" preload="auto" src="https://raw.githubusercontent.com/phtaVo/olympia-audio/main/K%C4%90_m%E1%BB%9F_c%C3%A2u_h%E1%BB%8Fi_left_O11.mp3.mp3"></audio>
 <audio id="audio-intro-kd"      preload="auto"></audio>
 <audio id="audio-intro-vd"      preload="auto"></audio>
 <audio id="audio-60s-kd"        preload="auto" loop></audio>
@@ -199,12 +223,12 @@
 <!-- Cấu hình: API key, Spreadsheet ID, audio -->
 <script src="js/config.js?v=13"></script>
 <!-- Tài khoản / đăng nhập / bảng xếp hạng / quản trị -->
-<script src="js/portal.js?v=40"></script>
+<script src="js/portal.js?v=41"></script>
 <script src="js/auth.js?v=40"></script>
 <!-- Toàn bộ logic game -->
 <!-- Thống kê hồ sơ (số trận, số câu đã luyện) -->
 <script src="js/stats.js?v=1"></script>
-<script src="js/dash.js?v=1"></script>
+<script src="js/dash.js?v=2"></script>
 <script src="js/research.js?v=6"></script>
 <script src="js/adaptive.js?v=3"></script>
 <script src="js/docgen.js?v=3"></script>
@@ -216,7 +240,7 @@
 <script src="js/notebook.js?v=7"></script>
 <script src="js/voice.js?v=1"></script>
 <script src="js/replay.js?v=4"></script>
-<script src="js/app.js?v=40"></script>
+<script src="js/app.js?v=41"></script>
 <!-- Module Solo: thi đấu nhóm real-time (mời, Giành chuông) -->
 <script src="js/solo.js?v=1"></script>
 </body>
