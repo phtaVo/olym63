@@ -914,7 +914,7 @@ function onQuestionsLoaded(result) {
 
   const introAudio = (STATE.mode === 'khoi_dong' || STATE.mode === 'xuat_phat') ? AUDIO.introKD : (STATE.mode === 've_dich' ? AUDIO.introVD : null);
   const mode = STATE.mode;
-  // Về Đích đếm ngược sau khi chọn gói câu hỏi, các phần khác đếm ngay sau màn giới thiệu
+  // Về Đích không đếm ngược, các phần khác đếm 3 giây ngay sau màn giới thiệu
   showIntroScreen(mode, introAudio, mode === 've_dich' ? beginMode : () => showCountdown(mode, beginMode));
 }
 
@@ -1288,8 +1288,7 @@ function confirmVeDichPick() {
   STATE.starHope = false; STATE.starHopeUsed = false;
 
   AUDIO.stopAll();
-  if (introEnabled) showCountdown('ve_dich', openVeDichStage);
-  else openVeDichStage();
+  openVeDichStage();   // Về Đích không đếm ngược 3 giây
 }
 
 function openVeDichStage() {
