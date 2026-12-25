@@ -6,7 +6,13 @@ const MATCH = (function () {
   // chữ dẫn thí sinh hay thêm trước đáp án: "cây ca cao" cho đáp án "Ca cao"
   const EXTRA_USER = ['đó là','là','hiện tượng','loài cây','loài','cây','con','thành phố','tỉnh','tp','sông','núi','nước','ông','bà'];
   // chữ dẫn có sẵn trong đáp án mà thí sinh được phép bỏ: "Hiện tượng mao dẫn" → "mao dẫn"
-  const EXTRA_ANSWER = ['đó là','là','hiện tượng'];
+  // (chỉ để chữ chắc chắn bỏ được; "cá", "hoa"... không để ở đây vì "Cá heo" khác "heo")
+  const EXTRA_ANSWER = ['đó là','là','hiện tượng','định luật','loài cây','loài','cây','nguyên tố','kim loại','tỉnh','thành phố','tp','sông','núi','quần đảo','đảo'];
+  // Các cách gọi cùng một thứ — thêm dòng mới vào đây khi gặp trường hợp khác
+  const SAME_THING = [
+    ['hồ tiêu','tiêu','hạt tiêu','cây tiêu'], ['ca cao','cacao'], ['ngô','bắp'], ['lợn','heo'], ['dứa','thơm','khóm'],
+    ['sắn','khoai mì'], ['lạc','đậu phộng'], ['vừng','mè'], ['na','mãng cầu'], ['roi','mận'], ['mướp đắng','khổ qua']
+  ];
   const UNITS = 'ngày|năm|tuổi|độ|người|lần|cạnh|đỉnh|mặt|chiếc|cái|con|tỉnh|nước|màu|chữ';
 
   function clean(s) {
@@ -58,6 +64,7 @@ const MATCH = (function () {
     const us = [u, strip(u, EXTRA_USER)];
     return variants(answer).some(c => {
       const cs = [c, strip(c, EXTRA_ANSWER)];
+      SAME_THING.forEach(group => { if (cs.some(x => group.some(g => tone(g) === tone(x)))) cs.push(...group); });
       const num = c.match(new RegExp('^(?:năm |số )?(-?\\d+(?:\\.\\d+)?)(?: (?:' + UNITS + '))?$'));
       if (num) cs.push(num[1]);
       return us.some(a => cs.some(b => same(a, b)));

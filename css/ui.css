@@ -311,7 +311,8 @@ body[data-mode="dark"] .flame{color:var(--coral)}
 .srcp-actions,.vdp-actions{display:flex;gap:10px;flex-wrap:wrap}
 .vdp-card{text-align:center}.vdp-table{margin:18px auto;border-spacing:10px}.vdp-pts{font-size:22px;font-weight:900;color:var(--accent);padding:0 10px}.vdp-table th{color:var(--text-muted)}
 .vdp-cell{width:clamp(56px,14vw,90px);height:clamp(56px,14vw,90px);border-radius:18px;border:2px solid var(--line-mint);background:var(--mint-soft);cursor:pointer}
-.vdp-cell.picked,.vdp-cell.active,.vdp-cell.selected{background:var(--sun);border-color:var(--sun-deep)}
+.vdp-cell{color:var(--text);font-family:var(--font-body);font-size:clamp(44px,11vw,70px);font-weight:900;line-height:1;-webkit-text-stroke:3px currentColor;padding:0}
+.vdp-cell.sel{animation:zoomIn .3s cubic-bezier(.2,1.6,.35,1)}
 .vdp-summary{font-weight:800}.vdp-bank{font-size:12.5px;color:var(--text-muted);margin:6px 0 18px}.vdp-actions{justify-content:center}
 
 /* ---------- kết quả ---------- */
