@@ -96,9 +96,16 @@ const CONFIG = {
     cauhoi15sVD: 'https://raw.githubusercontent.com/phtaVo/olympia-audio/main/15s_vd.mp3',
     starHope:    'https://raw.githubusercontent.com/phtaVo/olympia-audio/main/starhope.mp3',
     buzzer:      'https://raw.githubusercontent.com/phtaVo/olympia-audio/main/chuong.mp3',
-    mocauhoiVD:  'https://raw.githubusercontent.com/phtaVo/olympia-audio/main/mocauhoi_vd.mp4',
-    mocauhoiTT:  'https://raw.githubusercontent.com/phtaVo/olympia-audio/main/mocauhoi_tt.mp4',
-    nhapcauhoiTT:'https://raw.githubusercontent.com/phtaVo/olympia-audio/main/nhapcauhoi_tt.mp4'
+    // 3 file .mp4 này ĐƯỢC LƯU CỤC BỘ trong assets/audio/ (không lấy trực tiếp từ
+    // raw.githubusercontent.com nữa) — vì GitHub trả các file .mp4 với
+    // Content-Type: application/octet-stream kèm "X-Content-Type-Options: nosniff",
+    // khiến trình duyệt từ chối phát qua <audio>/<video> và báo lỗi console
+    // "NotSupportedError: no supported sources" dù file vẫn tải về được bình thường
+    // (đây chính là nguyên nhân lỗi âm thanh "mở câu hỏi" ở Về Đích/Tăng Tốc).
+    // Lưu cục bộ để server tự trả đúng "video/mp4" theo đuôi file.
+    mocauhoiVD:  'assets/audio/mocauhoi_vd.mp4',
+    mocauhoiTT:  'assets/audio/mocauhoi_tt.mp4',
+    nhapcauhoiTT:'assets/audio/nhapcauhoi_tt.mp4'
   },
 
   // ==================== MODULE SOLO (thi đấu nhóm real-time) ====================
